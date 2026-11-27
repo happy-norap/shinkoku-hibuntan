@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07040a">
+<title>神哭秘聞譚</title>
+<link rel="icon" href="data:,"><!-- アイコンは無し（ブラウザが favicon.ico を探して 404 を出さないように） -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <div class="title">神哭秘聞譚</div>
+    <div class="stats">
+      <div class="stat">浄化率 <b id="hud-ratio">0.0%</b><small id="hud-goal">/80%</small></div>
+      <div class="stat">HP <b id="hud-hp" class="hp">●●●</b></div>
+      <div class="stat">怪異 <b id="hud-enemies">0</b></div>
+      <div class="stat decoy">ヒトガタ <b id="hud-decoy">3</b></div>
+      <div class="stat talisman">護符 <b id="hud-talisman">—</b></div>
+      <div class="stat circle">円陣 <b id="hud-circle">—</b></div>
+      <div class="stat speed">速度 <b id="hud-speed">100%</b></div>
+    </div>
+    <button id="btn-dev-ending" type="button" tabindex="-1" hidden title="開発者用: エンディングを確認（Shift+E）">終</button>
+    <button id="btn-bgm" type="button" tabindex="-1" aria-label="BGM オン（タップでオフ）">♪</button>
+    <button id="btn-restart" type="button" tabindex="-1" aria-label="リスタート">↺</button>
+  </header>
+
+  <div id="stagebar">
+    <span id="stage-no">STAGE 1</span><span id="stage-name"></span><span id="stage-rescued" title="救出した神使"></span><span id="stage-tools" title="使用できる法具"></span><span id="stage-speed" title="移動速度"></span><span id="stage-curse" title="呪詛の状態異常" hidden></span>
+  </div>
+  <div id="devbar" hidden>
+    <span>DEV</span>
+    <button type="button" tabindex="-1" data-dev="clear" title="現在のステージをクリア（Shift+C）">クリア</button>
+    <button type="button" tabindex="-1" data-dev="next" title="次のステージへ（Shift+N）">次へ</button>
+    <button type="button" tabindex="-1" data-dev="stage6" title="Stage 6 へ（5体救出済みにする）（Shift+6）">St6</button>
+    <button type="button" tabindex="-1" data-dev="pacify" title="女神の鎮静成功（Stage 6 のみ）（Shift+P）">女神鎮静</button>
+    <button type="button" tabindex="-1" data-dev="solo" data-enemy="wisp" title="浮遊霊だけでやり直す（行動の確認）">霊</button>
+    <button type="button" tabindex="-1" data-dev="solo" data-enemy="fish" title="魚妖だけでやり直す（行動の確認）">魚</button>
+    <button type="button" tabindex="-1" data-dev="solo" data-enemy="bug" title="虫怪だけでやり直す（行動の確認）">虫</button>
+    <button type="button" tabindex="-1" data-dev="solo" data-enemy="shiki" title="式鬼（小鬼）だけでやり直す（行動の確認）">鬼</button>
+    <button type="button" tabindex="-1" data-dev="solo" data-enemy="cat" title="式神（黒猫）だけでやり直す（行動の確認）">猫</button>
+    <button type="button" tabindex="-1" data-dev="solo" data-enemy="toad" title="式神（ガマガエル）だけでやり直す（行動の確認）">蛙</button>
+    <button type="button" tabindex="-1" data-dev="solo" data-enemy="leech" title="式神（蛭）だけでやり直す（行動の確認）">蛭</button>
+    <button type="button" tabindex="-1" data-dev="solo" data-enemy="ochimusha" title="落ち武者の怨霊だけでやり直す（行動の確認）">武</button>
+    <button type="button" tabindex="-1" data-dev="ochi" data-kind="chase" title="落ち武者: 追跡の確認（雄たけびなし）">武追</button>
+    <button type="button" tabindex="-1" data-dev="ochi" data-kind="slash" title="落ち武者: 振り下ろしの確認（近くで線を引く）">武斬</button>
+    <button type="button" tabindex="-1" data-dev="ochi" data-kind="sweep" title="落ち武者: 薙ぎ払いの確認（浄化率40%以上・安全地帯にいても当たる）">武薙</button>
+    <button type="button" tabindex="-1" data-dev="ochi" data-kind="roar" title="落ち武者: 雄たけびと式鬼の召集の確認">武吼</button>
+    <button type="button" tabindex="-1" data-dev="ochi" data-kind="squeeze" title="落ち武者: 狭い通路の通過の確認">武狭</button>
+    <button type="button" tabindex="-1" data-dev="ochi" data-kind="charge" title="落ち武者: 怨霊突進の確認（細い浄化領域を突破。下の足場で待機すると突進する）">武突</button>
+    <button type="button" tabindex="-1" data-dev="ochi" data-kind="chargeThick" title="落ち武者: 怨霊突進の確認（厚い浄化領域は削るだけで止まる）">武突厚</button>
+    <button type="button" tabindex="-1" data-dev="solo" data-enemy="onmyoji" title="陰陽師の怨霊だけでやり直す（行動の確認）">陰</button>
+    <select id="dev-onmyo" tabindex="-1" title="陰陽師の怨霊: 行動を個別に確認する"><option value="">陰陽師の確認…</option></select>
+    <select id="dev-goddess" tabindex="-1" title="神霊戦（Stage 6）の確認"><option value="">神霊の確認…</option></select>
+    <span id="dev-deity-state" title="神霊戦の状態"></span>
+    <select id="dev-dialogue" tabindex="-1" title="会話・カットイン・口上の確認"><option value="">会話の確認…</option></select>
+    <span id="dev-dlg-state" title="会話システムの現在の状態"></span>
+    <select id="dev-talk" tabindex="-1" title="戦闘前・戦闘後の会話と立ち絵の確認（記録・救出フラグは変えない）"><option value="">戦闘前後の会話…</option></select>
+    <select id="dev-bgm" tabindex="-1" title="BGM の試聴（7 曲）"><option value="">BGM の試聴…</option></select>
+    <span id="dev-bgm-state" title="鳴っている BGM"></span>
+    <select id="dev-unlock" tabindex="-1" title="法具のアンロック画面のプレビュー（解放状態・記録は変えない）"><option value="">アンロック画面…</option></select>
+    <select id="dev-reinforce" tabindex="-1" title="増援イベントの確認（強制発動・条件の模擬）"><option value="">増援の確認…</option></select>
+    <span id="dev-reinf-state" title="増援イベントの状態（発動済み・理由・敵の数）"></span>
+  </div>
+
+  <main id="stage">
+    <div id="frame">
+      <canvas id="game"></canvas>
+      <!-- タイトル画面（文言は src/titleConfig.js から入れる）。背景は #game（タイトル画面の生態系）を暗くして見せる -->
+      <div id="title-screen" hidden>
+        <div class="ts-page" data-page="top">
+          <h1 class="ts-title"></h1>
+          <div class="ts-kana"></div>
+          <div class="ts-menu">
+            <button type="button" data-act="start" data-text="MENU.START"></button>
+            <button type="button" data-act="codex" data-text="MENU.CODEX"></button>
+          </div>
+          <!-- バージョン表記（src/buildInfo.js の VERSION_LABEL）。タイトル画面の下部に控えめに -->
+          <div class="ts-version"></div>
+        </div>
+        <div class="ts-page" data-page="codex" hidden>
+          <h2 class="ts-head" data-text="CODEX.TITLE"></h2>
+          <div class="ts-menu">
+            <button type="button" data-act="enemies" data-text="CODEX.ENEMIES"></button>
+            <button type="button" data-act="arts" data-text="CODEX.ARTS"></button>
+            <button type="button" data-act="top" data-text="CODEX.BACK_TITLE"></button>
+          </div>
+        </div>
+        <!-- 怪異之巻・法術之巻の一覧と本文（src/codexView.js が中身を作る） -->
+        <div class="ts-page ts-codex" data-page="book" hidden></div>
+      </div>
+      <div id="overlay" hidden>
+        <div class="ov-title"></div>
+        <div class="ov-sub"></div>
+        <button id="ov-restart" type="button" tabindex="-1">もう一度（R）</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="hint">移動: 矢印 / WASD　結界: Space を押しながら霊障へ　Z: ヒトガタ設置 / 起動　X: 護符　C(長押し): 円陣　R: やり直し　Enter: 次のステージへ</div>
+
+  <footer id="controls">
+    <div id="tool-buttons">
+      <button id="btn-decoy" type="button" tabindex="-1" data-state="ready"><span class="label">ヒトガタ設置</span></button>
+      <button id="btn-talisman" type="button" tabindex="-1" data-state="locked"><span class="label">護符未解放</span></button>
+      <button id="btn-circle" type="button" tabindex="-1" data-state="locked"><span class="label">円陣未解放</span></button>
+    </div>
+    <div id="pad-row">
+      <div id="dpad" aria-label="方向パッド">
+        <div class="dp up">▲</div>
+        <div class="dp left">◀</div>
+        <div class="dp right">▶</div>
+        <div class="dp down">▼</div>
+      </div>
+      <button id="btn-barrier" type="button" tabindex="-1">結界</button>
+    </div>
+  </footer>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
