@@ -630,6 +630,21 @@ export class Game {
     return 'success';
   }
 
+  /**
+   * 円陣の詠唱を中断する（入力の強制解除: 画面の回転・pointercancel・フォーカス喪失・ページの非表示）。
+   * 意図的に離したとき（releaseCircle）とは違い、浄化しない。使用回数と移動速度の倍率は詠唱開始時の消費のまま
+   * （敵の薙ぎ払いで詠唱が途切れたときと同じ扱い。circleInterrupt イベント・「詠唱が途切れた」と表示）。
+   * @param {string} [cause] 中断の理由（'rotate' | 'pointercancel' | 'blur' | 'hidden' など）
+   * @returns {boolean} 詠唱中で、中断したら true
+   */
+  interruptCircle(cause = 'input') {
+    const c = this.circle;
+    if (!c) return false;
+    this.circle = null;
+    this.emit({ type: 'circleInterrupt', x: c.cx, y: c.cy, r: c.r, enemy: null, cause });
+    return true;
+  }
+
   /** 円内の未浄化マスを浄化する（結界線と同じ領域分割ルールを適用） */
   purifyCircle(c) {
     const { w, h, cells } = this.grid;

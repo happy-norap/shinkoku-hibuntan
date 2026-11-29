@@ -662,6 +662,232 @@ body.title-leaving #title-screen { opacity: 0; pointer-events: none; }
 }
 body.force-touch #hint { display: none; }
 
+/* ---- スマートフォン横画面（body.ui-landscape。src/layoutMode.js が判定し、main.js が付け外しする） ----
+   左: やり直し・BGM（上）と方向パッド（下）／中央: ステージ帯・HUD とフィールド／右: 法具（上）と結界（下）。
+   DOM は動かさず、#hud・#controls・#pad-row を display: contents にして中身をグリッドへ直接並べる
+   （ボタンの id・入力の登録・HUD の更新はそのまま）。PC（マウス操作）とスマートフォン縦画面には効かない。
+   ボタンの寸法・余白は下の変数で調整する（実機テスト後の調整用） */
+:root {
+  --ls-side-min: 150px;              /* 左右の操作部の最小幅（フィールドはこれを残して最大化） */
+  --ls-edge: 12px;                   /* 画面の端（セーフエリアの内側）からボタンまでの余白 */
+  --ls-gap: 10px;                    /* ボタンどうしの間隔 */
+  --ls-round-btn: 38px;              /* やり直し・BGM のボタンの直径 */
+  --ls-dpad-size: min(150px, 44vh);  /* 方向パッドの直径 */
+  --ls-barrier-size: min(112px, 32vh); /* 結界ボタンの直径（法具ボタンより大きく） */
+  --ls-barrier-shift-x: 0px;         /* 結界ボタンの横位置の微調整（+ で右へ） */
+  --ls-tool-w: 120px;                /* 法具ボタンの幅 */
+  --ls-tool-h: 34px;                 /* 法具ボタンの高さ */
+  --ls-tool-gap: 6px;                /* 法具ボタンどうしの間隔 */
+  --ls-hud-font: 10px;               /* 中央の HUD の文字 */
+  --ls-hud-num: 13px;                /* 中央の HUD の数値 */
+}
+body.ui-landscape #app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ls-field-w, auto) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  align-items: stretch;
+  justify-items: stretch;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+body.ui-landscape #hud,
+body.ui-landscape #controls,
+body.ui-landscape #pad-row { display: contents; }
+body.ui-landscape #hud .title,
+body.ui-landscape #devbar,
+body.ui-landscape #hint { display: none; }
+/* 中央: ステージ帯（1 段目）・HUD（2 段目）・フィールド（3 段目） */
+body.ui-landscape #stagebar {
+  grid-column: 2; grid-row: 1;
+  width: auto; max-width: none; min-width: 0;
+  gap: 8px; padding: 2px 2px 0;
+  font-size: 12px;
+}
+body.ui-landscape #stage-no { font-size: 11px; }
+body.ui-landscape #stage-rescued,
+body.ui-landscape #stage-tools { display: none; }
+body.ui-landscape #stage-speed { display: inline; margin-left: auto; font-size: 11px; }
+body.ui-landscape #hud .stats {
+  grid-column: 2; grid-row: 2;
+  min-width: 0;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 1px 2px 3px;
+  font-size: var(--ls-hud-font);
+  overflow: hidden;
+}
+body.ui-landscape #hud .stat b { font-size: var(--ls-hud-num); }
+body.ui-landscape #hud .hp { letter-spacing: 0; }
+body.ui-landscape #hud .stat small,
+body.ui-landscape #hud .stat.talisman,
+body.ui-landscape #hud .stat.circle,
+body.ui-landscape #hud .stat.speed { display: none; }
+body.ui-landscape #stage {
+  grid-column: 2; grid-row: 3;
+  width: auto;
+  padding: 0;
+}
+/* 左: やり直し・BGM は左上（方向パッドから離して誤操作を防ぐ）、方向パッドは左下 */
+body.ui-landscape #btn-restart,
+body.ui-landscape #btn-bgm,
+body.ui-landscape #btn-dev-ending {
+  grid-column: 1; grid-row: 1 / 4;
+  align-self: start; justify-self: start;
+  width: var(--ls-round-btn); height: var(--ls-round-btn);
+}
+body.ui-landscape #btn-restart { margin: var(--ls-edge) 0 0 var(--ls-edge); }
+body.ui-landscape #btn-bgm { margin: var(--ls-edge) 0 0 calc(var(--ls-edge) + var(--ls-round-btn) + var(--ls-gap)); }
+body.ui-landscape #btn-dev-ending { margin: var(--ls-edge) 0 0 calc(var(--ls-edge) + (var(--ls-round-btn) + var(--ls-gap)) * 2); }
+body.ui-landscape #dpad {
+  grid-column: 1; grid-row: 1 / 4;
+  align-self: end; justify-self: center;
+  width: var(--ls-dpad-size); height: var(--ls-dpad-size); max-height: none;
+  margin-bottom: var(--ls-edge);
+}
+/* 右: 法具（ヒトガタ・円陣・護符）は右上に縦一列、結界は右下に大きく（右手の親指の位置） */
+body.ui-landscape #tool-buttons {
+  grid-column: 3; grid-row: 1 / 4;
+  align-self: start; justify-self: center;
+  flex-direction: column;
+  gap: var(--ls-tool-gap);
+  width: var(--ls-tool-w);
+  margin-top: var(--ls-edge);
+}
+body.ui-landscape #btn-decoy,
+body.ui-landscape #btn-talisman,
+body.ui-landscape #btn-circle {
+  flex: none;
+  width: 100%;
+  height: var(--ls-tool-h);
+}
+body.ui-landscape #btn-circle { order: 2; }   /* 並び: ヒトガタ・円陣・護符 */
+body.ui-landscape #btn-talisman { order: 3; }
+body.ui-landscape #btn-barrier {
+  grid-column: 3; grid-row: 1 / 4;
+  align-self: end; justify-self: center;
+  width: var(--ls-barrier-size); height: var(--ls-barrier-size); max-height: none;
+  margin-bottom: var(--ls-edge);
+  transform: translateX(var(--ls-barrier-shift-x));
+}
+/* タイトル画面・エンディング: 戦闘用の HUD・操作部は従来どおり隠す（タイトル画面の横画面の最適化は次の段階） */
+body.ui-landscape.in-title #stagebar,
+body.ui-landscape.in-title #hud .stats,
+body.ui-landscape.in-title #btn-restart,
+body.ui-landscape.in-title #tool-buttons,
+body.ui-landscape.in-title #dpad,
+body.ui-landscape.in-title #btn-barrier { display: none; }
+/* クリア画面・ゲームオーバー画面: 文字の大きさをフィールドの幅（--fw）に合わせる（横画面ではフィールドが狭く、画面幅基準だとはみ出す） */
+body.ui-landscape #overlay { gap: calc(var(--fw, 400px) * 0.03); }
+body.ui-landscape #overlay .ov-title { font-size: clamp(18px, calc(var(--fw, 400px) * 0.1), 52px); letter-spacing: 0.15em; }
+body.ui-landscape #overlay .ov-sub { font-size: clamp(10px, calc(var(--fw, 400px) * 0.045), 14px); }
+body.ui-landscape #overlay button { margin-top: 4px; padding: 0.6em 1.4em; font-size: clamp(12px, calc(var(--fw, 400px) * 0.055), 16px); }
+body.ui-landscape #overlay.rescue { gap: calc(var(--fw, 400px) * 0.02); padding-bottom: 7%; }
+body.ui-landscape #overlay.rescue .ov-title { font-size: clamp(18px, calc(var(--fw, 400px) * 0.09), 30px); }
+body.ui-landscape #overlay.rescue .ov-sub { font-size: clamp(10px, calc(var(--fw, 400px) * 0.04), 13px); letter-spacing: 0.02em; }
+
+/* 戦闘前・戦闘後の会話と浄化演出（Phase 2）: 3:4 のフィールドの枠ではなく画面全体（セーフエリアの内側）に重ねる。
+   背景の戦闘フィールドは中央にそのまま見える。立ち絵の位置・大きさは talkData.js の TALK_CONFIG.LANDSCAPE。
+   暗転だけはセーフエリアまで含めて画面全体を覆う */
+:root {
+  --ls-talk-fw: clamp(300px, 100vh, 480px); /* 会話ウインドウの文字の大きさの基準（縦画面の --fw に相当） */
+  --ls-talk-win-w: min(94%, 860px);         /* 会話ウインドウの幅 */
+  --ls-talk-win-bottom: 3%;                 /* 会話ウインドウの下端（画面の下端から） */
+  --ls-talk-win-min-h: 27%;                 /* 会話ウインドウの最小の高さ（画面の高さに対する割合） */
+  --ls-talk-win-max-h: 42%;                 /* 会話ウインドウの最大の高さ */
+}
+body.ui-landscape .talk-dim { position: fixed; inset: 0; }
+body.ui-landscape .talk-root,
+body.ui-landscape .talk-fx {
+  position: fixed;
+  top: env(safe-area-inset-top); right: env(safe-area-inset-right);
+  bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left);
+}
+body.ui-landscape .talk-root { --fw: var(--ls-talk-fw); }
+body.ui-landscape .talk-window {
+  left: 50%; right: auto; width: var(--ls-talk-win-w);
+  transform: translateX(-50%);
+  bottom: var(--ls-talk-win-bottom);
+  min-height: var(--ls-talk-win-min-h); max-height: var(--ls-talk-win-max-h);
+}
+/* 会話・浄化演出の間は戦闘用の操作部を隠す（場所は残すのでフィールドの位置は動かない）。HUD・ステージ帯は残す */
+body.ui-landscape.in-talk #btn-restart,
+body.ui-landscape.in-talk #btn-bgm,
+body.ui-landscape.in-talk #btn-dev-ending,
+body.ui-landscape.in-talk #tool-buttons,
+body.ui-landscape.in-talk #dpad,
+body.ui-landscape.in-talk #btn-barrier { visibility: hidden; }
+
+/* ---- Phase 3: タイトル画面・図鑑・法具のアンロック画面（スマートフォン横画面だけ） ----
+   どれも #frame の中の要素のまま、position: fixed で画面全体（セーフエリアの内側）に広げる。
+   タイトル画面の背景（怪異の生態系）は中央のフィールドのまま（内部座標・怪異の AI は変えない） */
+:root {
+  --ls-title-size: clamp(28px, min(14vh, 6.6vw), 64px);   /* タイトルの文字 */
+  --ls-title-menu-w: min(300px, 38vw);        /* タイトルのメニューの幅 */
+  --ls-book-fw: clamp(300px, 100vh, 460px);   /* 図鑑・アンロック画面の文字の大きさの基準（縦画面の --fw に相当） */
+  --ls-book-list-w: 42%;                      /* 図鑑の左の一覧の幅 */
+  --ls-tu-w: min(94%, 900px);                 /* アンロック画面のパネルの幅 */
+  --ls-tu-fig-w: 38%;                         /* アンロック画面の左のイラストの列の幅 */
+}
+body.ui-landscape.in-title #app { background: radial-gradient(ellipse at 50% 50%, #1b0e28 0%, #07030b 78%); }
+body.ui-landscape #title-screen {
+  position: fixed;
+  top: env(safe-area-inset-top); right: env(safe-area-inset-right);
+  bottom: env(safe-area-inset-bottom); left: env(safe-area-inset-left);
+  --fw: var(--ls-book-fw);
+}
+body.ui-landscape.in-title #btn-bgm { position: relative; z-index: 8; } /* タイトル画面の層より手前（押せるように） */
+/* タイトル: 左にタイトルと読み、右にメニュー */
+body.ui-landscape #title-screen .ts-page[data-page="top"]:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  grid-template-areas: "title menu" "kana menu";
+  align-content: center; justify-items: center;
+  width: 100%; height: 100%; box-sizing: border-box;
+  padding: 0 3%; gap: 6px 4%;
+}
+body.ui-landscape #title-screen .ts-title { grid-area: title; align-self: end; font-size: var(--ls-title-size); white-space: nowrap; }
+body.ui-landscape #title-screen .ts-kana { grid-area: kana; align-self: start; font-size: clamp(11px, 3.6vh, 15px); }
+body.ui-landscape #title-screen .ts-page[data-page="top"] .ts-menu { grid-area: menu; align-self: center; margin-top: 0; min-width: var(--ls-title-menu-w); }
+body.ui-landscape #title-screen .ts-menu { margin-top: 10px; gap: 10px; min-width: var(--ls-title-menu-w); }
+body.ui-landscape #title-screen button { padding: 10px 20px; font-size: clamp(14px, 4.6vh, 18px); }
+body.ui-landscape #title-screen .ts-head { font-size: clamp(20px, 7.5vh, 30px); }
+/* 図鑑: 左に一覧、右に本文（main.js の buildBook が .cx-split を作る） */
+.cx-split { position: absolute; inset: 0; display: flex; }
+.cx-split > .cx-page { position: relative; inset: auto; min-width: 0; }
+.cx-split > .cx-page[data-role="list"] { flex: 0 0 var(--ls-book-list-w); border-right: 1px solid var(--cx-gold-dim); }
+.cx-split > .cx-page[data-role="detail"] { flex: 1 1 0; }
+.cx-split > .cx-page[data-role="detail"] .cx-nav { display: none; } /* 戻る操作は左の一覧の下にまとめる */
+.cx-empty { align-items: center; justify-content: center; color: var(--cx-sub); font-size: calc(var(--fw, 400px) * 0.036); letter-spacing: 0.08em; text-align: center; }
+#title-screen .cx-split .selected { border-color: var(--cx-gold); background: rgba(66, 36, 92, 0.78); }
+#title-screen .cx-split .cx-nav { margin-top: 8px; }
+#title-screen .cx-split .cx-nav button { padding: 0.45em 0.4em; font-size: calc(var(--fw, 400px) * 0.034); white-space: nowrap; }
+.cx-split .cx-page .ts-head { font-size: calc(var(--fw, 400px) * 0.05); margin-bottom: 0.25em; }
+.cx-split .cx-grid { grid-template-columns: repeat(auto-fill, minmax(calc(var(--fw, 400px) * 0.22), 1fr)); }
+.cx-split .cx-cell .codex-icon { width: calc(var(--fw, 400px) * 0.13); height: calc(var(--fw, 400px) * 0.13); }
+.cx-split .cx-figure { height: calc(var(--fw, 400px) * 0.45); }
+/* 法具のアンロック画面: 左にイラスト、右に名称・紹介・効果・対象・回数・操作・注意 */
+body.ui-landscape .tu-root {
+  position: fixed; inset: 0;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  --fw: var(--ls-book-fw);
+}
+body.ui-landscape .tu-panel { width: var(--ls-tu-w); max-height: 94%; box-sizing: border-box; padding: 10px 16px 10px; }
+body.ui-landscape .tu-head { font-size: clamp(13px, 4.2vh, 18px); margin-bottom: 0.2em; }
+body.ui-landscape .tu-next { margin-top: 8px; padding: 0.5em 2.4em; font-size: clamp(14px, 4.4vh, 18px); }
+body.ui-landscape .tu-root .cx-tool {
+  display: grid;
+  grid-template-columns: minmax(0, var(--ls-tu-fig-w)) minmax(0, 1fr);
+  column-gap: 3%;
+}
+body.ui-landscape .tu-root .cx-tool > * { grid-column: 2; }
+body.ui-landscape .tu-root .cx-tool > .cx-name { text-align: left; }
+body.ui-landscape .tu-root .cx-tool > .cx-intro { text-align: left; }
+body.ui-landscape .tu-root .cx-tool > .cx-figure {
+  grid-column: 1; grid-row: 1 / span 20;
+  position: sticky; top: 0; align-self: start;
+  margin: 0; height: max(120px, calc(94vh - 120px));
+}
+
 /* ---- 会話・カットイン（src/dialogue/dialogueView.js） ---- */
 /* プレイエリア（#frame）の中だけに出す。方向パッド・法具ボタンは覆わない */
 .dlg-root { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }

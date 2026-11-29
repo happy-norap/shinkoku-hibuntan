@@ -2,6 +2,8 @@
 // プレイエリア（#frame）の中に重ねる: 背景は実際の戦闘フィールド（canvas）のまま。
 //   左: 主人公の立ち絵 / 右: 神使・神霊の立ち絵（下端は会話ウインドウの背後）/ 下: 会話ウインドウ
 // 会話中はこの層が入力を受け取る（クリック・タップで次へ）。方向パッド・法具ボタン（#controls）は覆わない。
+// スマートフォン横画面（setLayoutMode('landscape')）: 層は #frame の中のまま、CSS で画面全体（セーフエリアの内側）に広げ、
+//   立ち絵の位置・大きさは TALK_CONFIG.LANDSCAPE（画面全体に対する割合）で決める。会話の進行・演出の状態には触れない。
 import { TALK_CONFIG } from './talkData.js';
 
 export class TalkView {
@@ -37,7 +39,11 @@ export class TalkView {
         img.hidden = true;
         ph.hidden = false;
       });
-      img.addEventListener('load', () => this.applyAspect(side));
+      img.addEventListener('load', () => {
+        this.applyAspect(side);
+        // 横画面は縦横比で位置・大きさが変わるので、次の update で置き直す
+        if (this.mode === 'landscape') { this.sides[side].key = ''; this.key = ''; }
+      });
     }
 
     this.win = el('div', 'talk-window');
@@ -103,6 +109,50 @@ export class TalkView {
     });
     this.key = '';
     this.sceneRef = null;
+    this.mode = 'default'; // 'default'（PC・縦画面: フィールドの枠の中）| 'landscape'
+  }
+
+  /**
+   * 画面の種類・大きさが変わったとき（main.js の layout から）。
+   * 表示の位置だけを次の update で計算し直す（会話の行・フェード・浄化演出の進行はそのまま）
+   * @param {string} mode 'landscape' なら横画面の配置。それ以外は従来の配置
+   */
+  setLayoutMode(mode) {
+    const m = mode === 'landscape' ? 'landscape' : 'default';
+    this.mode = m;
+    for (const n of [this.root, this.fxRoot, this.dimEl]) n.dataset.layout = m;
+    this.key = '';
+    for (const side of ['left', 'right']) this.sides[side].key = '';
+  }
+
+  /**
+   * 立ち絵の高さ・横位置・下端（いずれも層の大きさに対する割合）と浄化演出の中心。
+   * 横画面: 縦横比を保ったまま、幅が MAX_W を超えるときは高さを縮め、画面の左右の端からはみ出さないように横位置を寄せる
+   * @param {'left'|'right'} side
+   * @param {object} L layout（描画側の設定）
+   * @param {number} aspect 画像の幅 / 高さ
+   * @param {HTMLElement} layer 立ち絵を置く層
+   */
+  geometry(side, L, aspect, layer) {
+    const cfg = this.cfg;
+    const LS = this.mode === 'landscape' ? cfg.LANDSCAPE : null;
+    if (!LS) {
+      const P = cfg.PURIFY || {};
+      return { h: cfg.PORTRAIT_HEIGHT * L.scale, x: cfg.BASE_X[side] + L.x, b: cfg.BASELINE + L.y, cx: P.CENTER_X, cy: P.CENTER_Y };
+    }
+    let h = LS.PORTRAIT_HEIGHT * L.scale;
+    let x = LS.BASE_X[side] + L.x;
+    const W = layer.clientWidth || window.innerWidth || 1;
+    const H = layer.clientHeight || window.innerHeight || 1;
+    const r = (H / W) * (aspect > 0 ? aspect : 0.75); // 高さ 1（層の高さと同じ）のときの幅（層の幅に対する割合）
+    if (LS.MAX_W > 0 && h * r > LS.MAX_W) h = LS.MAX_W / r;
+    const w = h * r;
+    const edge = LS.EDGE || 0;
+    const lo = edge + L.anchorX * w;
+    const hi = 1 - edge - (1 - L.anchorX) * w;
+    x = lo <= hi ? Math.min(hi, Math.max(lo, x)) : 0.5;
+    const P = LS.PURIFY || cfg.PURIFY || {};
+    return { h, x, b: LS.BASELINE + L.y, cx: P.CENTER_X, cy: P.CENTER_Y };
   }
 
   /** 画像の縦横比を保つ（幅 = 高さ × 縦横比） */
@@ -199,12 +249,6 @@ export class TalkView {
     const key = `${p.id}|${p.src}|${L.scale}|${L.x}|${L.y}|${L.flip}|${L.anchorX}|${L.anchorY}`;
     if (key === s.key) return;
     s.key = key;
-    const cfg = this.cfg;
-    const h = cfg.PORTRAIT_HEIGHT * L.scale;
-    s.box.style.height = `${h * 100}%`;
-    s.box.style.left = `${(cfg.BASE_X[side] + L.x) * 100}%`;
-    s.box.style.bottom = `${(cfg.BASELINE + L.y) * 100}%`;
-    s.box.style.transform = `translate(${-L.anchorX * 100}%, ${(1 - L.anchorY) * 100}%)${L.flip ? ' scaleX(-1)' : ''}`;
     s.box.style.setProperty('--pc', p.color);
     s.ph.textContent = p.glyph;
     if (p.src !== s.src) {
@@ -222,6 +266,14 @@ export class TalkView {
         s.ph.hidden = false;
       }
     }
+    const nw = s.img.naturalWidth;
+    const nh = s.img.naturalHeight;
+    const aspect = p.src && !s.failed && s.img.complete && nw > 0 && nh > 0 ? nw / nh : 0.75;
+    const g = this.geometry(side, L, aspect, this.root);
+    s.box.style.height = `${g.h * 100}%`;
+    s.box.style.left = `${g.x * 100}%`;
+    s.box.style.bottom = `${g.b * 100}%`;
+    s.box.style.transform = `translate(${-L.anchorX * 100}%, ${(1 - L.anchorY) * 100}%)${L.flip ? ' scaleX(-1)' : ''}`;
     s.box.dataset.id = p.id;
     s.box.dataset.expression = p.expression;
   }
@@ -239,17 +291,20 @@ export class TalkView {
       }
       return;
     }
-    const cfg = this.cfg;
-    const P = cfg.PURIFY;
+    const P = this.cfg.PURIFY;
     this.fxRoot.hidden = false;
     this.fxRoot.dataset.phase = fv.phase;
     const L = fv.layout;
-    const h = cfg.PORTRAIT_HEIGHT * L.scale;
+    const fw = this.fxImg.naturalWidth;
+    const fh = this.fxImg.naturalHeight;
+    const aspect = fv.src && !this.fx.failed && fv.src === this.fx.src && fw > 0 && fh > 0 ? fw / fh : 0.75;
+    const g = this.geometry('right', L, aspect, this.fxRoot);
+    const h = g.h;
     // 中央（立ち絵の中心が CENTER_X, CENTER_Y）→ 会話の右の位置
-    const cx = P.CENTER_X;
-    const cb = 1 - P.CENTER_Y - h / 2 + (1 - L.anchorY) * h;
-    const rx = cfg.BASE_X.right + L.x;
-    const rb = cfg.BASELINE + L.y;
+    const cx = g.cx;
+    const cb = 1 - g.cy - h / 2 + (1 - L.anchorY) * h;
+    const rx = g.x;
+    const rb = g.b;
     const s = fv.slide;
     const left = cx + (rx - cx) * s;
     const bottom = cb + (rb - cb) * s;

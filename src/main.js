@@ -24,6 +24,7 @@ import { TITLE_CONFIG } from './titleConfig.js';
 import { ToolUnlockView, buildArtsList, buildGuide, buildToolPage, buildEnemyList, buildEnemyPage } from './codexView.js';
 import { TOOL_CODEX } from './codexData.js';
 import { RELEASE, VERSION, VERSION_LABEL } from './buildInfo.js';
+import { decideLayoutMode, fitLandscapeField } from './layoutMode.js';
 
 const STEP = 1 / 60; // ゲーム更新は固定間隔
 const RESCUE_OVERLAY_DELAY = 1.8; // 救出演出を見せてからクリア画面を出す（秒）
@@ -221,27 +222,93 @@ document.addEventListener('gesturestart', (e) => e.preventDefault());
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('dblclick', (e) => e.preventDefault());
 
-// ---- 画面サイズに合わせてプレイエリアを拡大縮小 ----
+// ---- 画面の種類（PC / スマートフォン縦画面 / 横画面）。src/layoutMode.js ----
+// タッチ端末の横画面だけ body.ui-landscape（左: 方向パッド・やり直し・BGM / 中央: HUD とフィールド / 右: 結界と法具。style.css）。
+// PC（マウス操作）はウィンドウを横長にしても切り替えない。切り替えはページを読み込み直さず、ゲームの状態はそのまま
+const appEl = $('app');
+const finePointerMq = window.matchMedia('(hover: hover) and (pointer: fine)');
+let layoutMode = null;
+const layoutModeHooks = []; // 画面の種類が変わったとき（初回を除く）に呼ぶ（図鑑の作り直しなど）
+let layoutReady = false; // 初回の layout が終わったか
+/** 画面の種類を判定し直す。変わったら（初回を除き）入力を強制解除する。@returns {boolean} 変わったか */
+function updateLayoutMode() {
+  const m = decideLayoutMode({
+    width: window.innerWidth,
+    height: window.innerHeight,
+    finePointer: finePointerMq.matches,
+    forceTouch: document.body.classList.contains('force-touch'),
+  });
+  if (m === layoutMode) return false;
+  const prev = layoutMode;
+  layoutMode = m;
+  document.body.classList.toggle('ui-landscape', m === 'landscape');
+  document.body.dataset.layout = m;
+  // ボタンの位置が変わるので、押している指・押下表示・円陣の詠唱は離す（円陣は確定せず中断）。
+  // アドレスバーの出し入れなど、種類が変わらない大きさの変化では解除しない
+  if (prev !== null) {
+    input.forceRelease('rotate');
+  }
+  return true;
+}
+
+// ---- 画面サイズに合わせてプレイエリアを拡大縮小（内部座標 480x640・縦横比 3:4 は共通） ----
 function layout() {
+  const modeChanged = updateLayoutMode();
   const cs = getComputedStyle(stageEl);
-  const availW = stageEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const availH = stageEl.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const aspect = renderer.W / renderer.H;
-  let w = availW;
-  let h = w / aspect;
-  if (h > availH) {
-    h = availH;
-    w = h * aspect;
+  let w;
+  let h;
+  if (layoutMode === 'landscape') {
+    // 横画面: フィールドの高さを最大限使い、左右に操作部の最小幅（--ls-side-min）を残す。中央の列の幅は --ls-field-w
+    const as = getComputedStyle(appEl);
+    const availW = appEl.clientWidth - parseFloat(as.paddingLeft) - parseFloat(as.paddingRight);
+    const sideMin = parseFloat(as.getPropertyValue('--ls-side-min')) || 0;
+    ({ w, h } = fitLandscapeField({ availW, availH, sideMin, aspect }));
+    appEl.style.setProperty('--ls-field-w', `${w}px`);
+  } else {
+    const availW = stageEl.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    w = availW;
+    h = w / aspect;
+    if (h > availH) {
+      h = availH;
+      w = h * aspect;
+    }
+    w = Math.max(1, Math.floor(w));
+    h = Math.max(1, Math.floor(h));
+    appEl.style.removeProperty('--ls-field-w');
   }
-  w = Math.max(1, Math.floor(w));
-  h = Math.max(1, Math.floor(h));
   frame.style.width = `${w}px`;
   frame.style.height = `${h}px`;
-  frame.style.setProperty('--fw', `${w}px`); // 会話ウインドウの文字の大きさの基準
+  frame.style.setProperty('--fw', `${w}px`); // 会話ウインドウ・クリア画面の文字の大きさの基準
   renderer.resize(w, h);
+  // 会話の立ち絵の位置を次の描画で計算し直す（横画面は画面全体に配置。会話の進行・演出はそのまま）
+  talkView.setLayoutMode(layoutMode);
+  // 画面の種類が変わったとき（初回を除く）: 大きさが決まった後で呼ぶ（図鑑の読んでいた位置を新しい大きさで戻す）
+  if (modeChanged && layoutReady) for (const f of layoutModeHooks) f(layoutMode);
+  layoutReady = true;
+}
+/** 回転の直後はブラウザの表示領域が落ち着くまで数回測り直す（iOS Safari は回転直後の大きさが仮のことがある） */
+function relayoutSoon() {
+  layout();
+  requestAnimationFrame(layout);
+  setTimeout(layout, 300);
 }
 new ResizeObserver(layout).observe(stageEl);
 window.addEventListener('resize', layout);
+// アドレスバーの出し入れ（表示領域の高さだけが変わる）: 測り直すだけで、入力は解除しない
+if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
+// 画面の回転: レイアウトの種類が変わらない回転（左右の横向きの入れ替えなど）でも、押している指は離す
+const onRotate = () => {
+  input.forceRelease('rotate');
+  relayoutSoon();
+};
+window.addEventListener('orientationchange', onRotate);
+if (window.screen && window.screen.orientation && window.screen.orientation.addEventListener) {
+  window.screen.orientation.addEventListener('change', onRotate);
+}
+// マウス・タッチの環境が変わった（タブレットのキーボードの着脱など）
+if (finePointerMq.addEventListener) finePointerMq.addEventListener('change', relayoutSoon);
 
 // ---- ステージ ----
 let audioUnlocked = false;
@@ -409,21 +476,94 @@ const bookEl = titleEl.querySelector('[data-page="book"]');
  * タイトル画面の場面: top（タイトル）/ codex（敵を知り、己を知る）/ enemies・enemy:<type>（怪異之巻）/
  * arts・guide・tool:<id>（法術之巻）。図鑑は表示だけ（法具の解放・進行・記録は変えない）
  */
+/** 図鑑の 1 ページ（一覧または本文）。図鑑は解放状態に関係なく、すべての解説を同じ内容で読める（解放状態は表示しない） */
+function buildBookPage(page) {
+  if (page === 'enemies') return buildEnemyList();
+  if (page === 'arts') return buildArtsList();
+  if (page === 'guide') return buildGuide();
+  if (page.startsWith('enemy:')) return buildEnemyPage(page.slice(6));
+  if (page.startsWith('tool:')) return buildToolPage(page.slice(5));
+  return null;
+}
+/** その図鑑のページが属する一覧（enemies / arts） */
+const bookListOf = (page) => (page === 'enemies' || page.startsWith('enemy:') ? 'enemies' : 'arts');
+/**
+ * 図鑑の表示を作る。PC・縦画面は従来どおり 1 ページずつ（一覧 → 本文）。
+ * スマートフォン横画面は左に一覧・右に本文（一覧のページでは右に案内）。ページの内容・ボタンの操作（data-act）は同じ
+ */
+function buildBook(page) {
+  const single = buildBookPage(page);
+  if (!single) return null;
+  const listKey = bookListOf(page);
+  if (layoutMode !== 'landscape') {
+    single.dataset.role = page === listKey ? 'list' : 'detail';
+    return single;
+  }
+  const split = document.createElement('div');
+  split.className = 'cx-split';
+  const list = page === listKey ? single : buildBookPage(listKey);
+  list.dataset.role = 'list';
+  const sel = list.querySelector(`[data-act="${page}"]`);
+  if (sel) sel.classList.add('selected');
+  let detail = single;
+  if (page === listKey) {
+    detail = document.createElement('div');
+    detail.className = 'cx-page cx-empty';
+    detail.textContent = '左の一覧から選ぶと、ここに解説を表示します';
+  }
+  detail.dataset.role = 'detail';
+  split.append(list, detail);
+  return split;
+}
+// 図鑑の一覧・本文の読んでいた位置（スクロールの割合。回転で幅が変わると本文の長さも変わるため割合で持つ）。
+// 回転の直後は大きさの変化でスクロール位置が切り詰められるので、その間（RESIZE_GUARD ミリ秒）のスクロールは記録しない
+const bookScroll = { list: 0, detail: 0 };
+const BOOK_RESIZE_GUARD = 600;
+let lastResizeAt = -Infinity;
+window.addEventListener('resize', () => { lastResizeAt = performance.now(); });
+const scrollRatio = (s) => s.scrollTop / Math.max(1, s.scrollHeight - s.clientHeight);
+bookEl.addEventListener('scroll', (e) => {
+  const s = e.target;
+  if (!(s instanceof HTMLElement) || !s.classList.contains('cx-scroll')) return;
+  const pane = s.closest('[data-role]');
+  if (!pane || performance.now() - lastResizeAt < BOOK_RESIZE_GUARD) return;
+  bookScroll[pane.dataset.role] = scrollRatio(s);
+}, true);
+function restoreBookScroll() {
+  for (const role of ['list', 'detail']) {
+    const s = bookEl.querySelector(`[data-role="${role}"] .cx-scroll`);
+    if (s) s.scrollTop = Math.round(bookScroll[role] * Math.max(0, s.scrollHeight - s.clientHeight));
+  }
+}
 function showTitlePage(page) {
-  let book = null;
-  // 図鑑は解放状態に関係なく、すべての解説を同じ内容で読める（解放状態は表示しない）
-  if (page === 'enemies') book = buildEnemyList();
-  else if (page === 'arts') book = buildArtsList();
-  else if (page === 'guide') book = buildGuide();
-  else if (page.startsWith('enemy:')) book = buildEnemyPage(page.slice(6));
-  else if (page.startsWith('tool:')) book = buildToolPage(page.slice(5));
-  else if (page !== 'top' && page !== 'codex') return;
+  const book = buildBook(page);
+  if (!book && page !== 'top' && page !== 'codex') return;
+  // 一覧・本文の読んでいた位置とキーボードの選択（回転や本文の切り替えで作り直しても戻す）
+  const prevPage = titlePage;
+  const focused = document.activeElement && bookEl.contains(document.activeElement) ? document.activeElement.dataset.act : null;
   titlePage = page;
   const key = book ? 'book' : page;
   if (book) bookEl.replaceChildren(book);
   else bookEl.replaceChildren();
   for (const p of titleEl.querySelectorAll('.ts-page')) p.hidden = p.dataset.page !== key;
+  // 別の巻へ移ったら一覧は先頭から、別の項目を開いたら本文は先頭から
+  if (!book || !prevPage || !buildBookPage(prevPage) || bookListOf(prevPage) !== bookListOf(page)) bookScroll.list = 0;
+  if (prevPage !== page) bookScroll.detail = 0;
+  if (!book) return;
+  restoreBookScroll();
+  if (focused) {
+    const b = bookEl.querySelector(`button[data-act="${focused}"]`);
+    if (b) b.focus({ preventScroll: true });
+  }
 }
+// 画面の種類（縦・横）が変わったら、開いている図鑑のページを同じページのまま作り直す（1 ページ ⇔ 左右 2 列）。
+// 回転直後の測り直し（relayoutSoon の 300ms 後）で大きさが変わるので、落ち着いた後にもう一度位置を戻す
+layoutModeHooks.push(() => {
+  if (mode !== 'title' || titlePage === 'top' || titlePage === 'codex') return;
+  const page = titlePage;
+  showTitlePage(page);
+  setTimeout(() => { if (mode === 'title' && titlePage === page) restoreBookScroll(); }, BOOK_RESIZE_GUARD - 150);
+});
 function titleAction(act) {
   if (mode !== 'title' || titleLeaving) return;
   if (act === 'start') titleStart();
@@ -1167,6 +1307,12 @@ function frameLoop(now) {
   const dt = Math.min(0.25, (now - last) / 1000);
   last = now;
 
+  // 入力の強制解除（画面の回転・pointercancel・フォーカス喪失・ページの非表示）で円陣が離された:
+  // 確定せず詠唱を中断する（浄化なし。使用回数と速度の倍率は詠唱開始時の消費のまま）。
+  // ここで game.circle が消えるので、後の「離した」処理（releaseCircle）は何もしない（解除の順序に左右されない）
+  const circleAborted = input.consumeCircleAbort();
+  if (circleAborted && game.circleCasting) game.interruptCircle(input.lastForcedRelease || 'input');
+
   if (mode === 'title') {
     // タイトル画面: プレイヤーの操作・法具・やり直しは捨てる。本編の game は進めない（時間・判定・記録も動かない）
     input.consumeRestart();
@@ -1222,9 +1368,10 @@ function frameLoop(now) {
     if (input.consumeDecoy()) game.useDecoy();
     if (input.consumeTalisman()) game.useTool('talisman'); // 法具の解放管理（unlockedTools）を通して発動
     // 円陣: 押した瞬間に詠唱開始、離した瞬間に確定（長押し）
+    // 強制解除のあった回は、新しい詠唱の開始も確定もしない（押し直してから）
     const held = input.circleHeld;
-    if (held && !circleWasHeld) game.useTool('circle');
-    if (!held && circleWasHeld) game.releaseCircle();
+    if (held && !circleWasHeld && !circleAborted) game.useTool('circle');
+    if (!held && circleWasHeld && !circleAborted) game.releaseCircle();
     circleWasHeld = held;
     acc += dt;
     while (acc >= STEP) {
@@ -1269,6 +1416,8 @@ function frameLoop(now) {
   }
   talk.update(dt);
   talkView.update();
+  // 会話・浄化演出の間（ステージタイトルの終了待ちも含む）: 横画面では戦闘用の操作部を隠す（style.css の body.ui-landscape.in-talk）
+  document.body.classList.toggle('in-talk', talk.active);
 
   if (mode === 'ending') {
     input.consumeDecoy(); // エンディング中の道具操作は捨てる
@@ -1290,6 +1439,7 @@ requestAnimationFrame(frameLoop);
 // デバッグ用（ブラウザのコンソールから参照できる）
 window.__game = game;
 window.__input = input;
+window.__layout = { get mode() { return layoutMode; }, relayout: layout }; // 画面の種類（pc / portrait / landscape）の確認用
 window.__progress = progress;
 window.__dev = DEV ? dev : undefined;
 window.__dialogue = dialogue;
