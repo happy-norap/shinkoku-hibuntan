@@ -53,7 +53,7 @@ export const ENDING_CONFIG = {
   BACKGROUND_IMAGE: null,
 
   // 神霊の画像（未設定なら Canvas の仮描画）。
-  // raging: 怒りに飲まれた姿（霊障状態 corrupted.png）/ calm: 鎮静後の本来の姿（正常状態 normal.png）。
+  // raging: 怒りに飲まれた姿（霊障状態 corrupted.webp）/ calm: 鎮静後の本来の姿（正常状態 normal.webp）。
   // どちらも足元を基準に中央へ描く（縦横比はそのまま。背景つきの一枚絵なので縁をぼかして置く）。
   DEITY: {
     ragingImage: characterImages('goddess').corrupted,

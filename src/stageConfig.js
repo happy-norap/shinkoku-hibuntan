@@ -3,8 +3,8 @@
 // - Stage 1〜5 の登場順は MAIN_ORDER の並び順（正式シナリオで 蛾→柳→兎→亀→蛇 に確定。2026-11-27）。
 // - 女神の正体・怒りの原因は未決定のため、ここでは名前・モチーフ・画像だけを扱う。
 // - キャラクター画像は assets/images/characters/<ID>/ に置く（ID は SHINSHI のキーと 'goddess'）。
-//     corrupted.png: 未浄化・霊障状態（ステージ中の背景・救出前の立ち絵・エンディングの怒りの姿）
-//     normal.png   : 浄化・救出後の正常状態（救出演出・救出後の立ち絵・エンディング）
+//     corrupted.webp: 未浄化・霊障状態（ステージ中の背景・救出前の立ち絵・エンディングの怒りの姿）
+//     normal.webp   : 浄化・救出後の正常状態（救出演出・救出後の立ち絵・エンディング）
 //   画像が読み込めなければ、これまでの仮の表示に戻る。
 
 /** 全ステージ共通の既定値（各ステージで上書きできる） */
@@ -37,8 +37,8 @@ export const TOOLS = {
 export const CHARACTER_IMAGE_DIR = 'assets/images/characters';
 export function characterImages(id) {
   return {
-    corrupted: `${CHARACTER_IMAGE_DIR}/${id}/corrupted.png`,
-    normal: `${CHARACTER_IMAGE_DIR}/${id}/normal.png`,
+    corrupted: `${CHARACTER_IMAGE_DIR}/${id}/corrupted.webp`,
+    normal: `${CHARACTER_IMAGE_DIR}/${id}/normal.webp`,
   };
 }
 

@@ -2,8 +2,8 @@
 // 戦闘中セリフ・口上（dialogueData.js の DIALOGUES）とは別の仕組み。
 //
 // ■ 会話の登録: STAGE_TALKS[ステージ ID] = { pre: [...], post: [...] }
-//   pre  : 戦闘前の会話（ステージ開始時。神使・神霊は穢れた姿 corrupted_portrait.png）
-//   post : 戦闘後の会話（クリア・鎮静の後。神使・神霊は正気に戻った姿 normal_portrait.png）
+//   pre  : 戦闘前の会話（ステージ開始時。神使・神霊は穢れた姿 corrupted_portrait.webp）
+//   post : 戦闘後の会話（クリア・鎮静の後。神使・神霊は正気に戻った姿 normal_portrait.webp）
 //   登録がない（または空の）フェーズは省略して、従来どおり進む。
 //   ステージ ID は stageConfig の並び（stage1 = 蛾 … stage6 = 女神）。
 //
@@ -13,7 +13,7 @@
 //   text      : セリフ（長い文は会話ウインドウの中で折り返す）
 //   expression: 立ち絵の指定（任意。TALK_CHARACTERS[speaker].portraits のキー。省略時は pre = corrupted / post = normal）
 //
-// ■ 立ち絵の差し替え: 画像ファイルを同じ名前で置き換えるだけでよい（主人公は player/normal_portrait.png）。
+// ■ 立ち絵の差し替え: 同じ名前の WebP を置き換える（元の PNG を差し替えたときは WebP に変換し直す。README「画像の軽量化」）（主人公は player/normal_portrait.webp）。
 //   表示位置・倍率は TALK_CHARACTERS の layout で調整する（画像自体は加工しない）。
 
 import { CHARACTER_IMAGE_DIR } from '../stageConfig.js';
@@ -83,8 +83,8 @@ export const TALK_CONFIG = {
 };
 
 const portraitsOf = (id) => ({
-  corrupted: `${CHARACTER_IMAGE_DIR}/${id}/corrupted_portrait.png`,
-  normal: `${CHARACTER_IMAGE_DIR}/${id}/normal_portrait.png`,
+  corrupted: `${CHARACTER_IMAGE_DIR}/${id}/corrupted_portrait.webp`,
+  normal: `${CHARACTER_IMAGE_DIR}/${id}/normal_portrait.webp`,
 });
 
 /**
@@ -101,7 +101,7 @@ const portraitsOf = (id) => ({
  */
 export const TALK_CHARACTERS = {
   // 主人公: 正式なデザインは未確定。仮の立ち絵（シルエット）。表示名も暫定
-  player: { name: '陰陽師', side: 'left', portraits: { normal: `${CHARACTER_IMAGE_DIR}/player/normal_portrait.png` }, color: '#3a3456', glyph: '陰', layout: { scale: 0.92, x: -0.02, y: 0, flip: false, anchorX: 0.5, anchorY: 1 } },
+  player: { name: '陰陽師', side: 'left', portraits: { normal: `${CHARACTER_IMAGE_DIR}/player/normal_portrait.webp` }, color: '#3a3456', glyph: '陰', layout: { scale: 0.92, x: -0.02, y: 0, flip: false, anchorX: 0.5, anchorY: 1 } },
   moth: { name: '蛾の神使', side: 'right', portraits: portraitsOf('moth'), color: '#8a6aa8', glyph: '蛾', layout: { scale: 1, x: 0, y: 0, flip: false, anchorX: 0.5, anchorY: 1 } },
   willow: { name: '柳の神使', side: 'right', portraits: portraitsOf('willow'), color: '#4a6a4a', glyph: '柳', layout: { scale: 1, x: 0, y: 0, flip: false, anchorX: 0.5, anchorY: 1 } },
   rabbit: { name: '兎の神使', side: 'right', portraits: portraitsOf('rabbit'), color: '#8a7a9a', glyph: '兎', layout: { scale: 1, x: 0, y: 0, flip: false, anchorX: 0.5, anchorY: 1 } },

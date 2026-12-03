@@ -25,7 +25,7 @@ export const TOOL_CODEX = {
   decoy: {
     id: 'decoy',
     name: TOOLS.decoy.name,
-    image: `${TOOL_IMAGE_DIR}/decoy.png`,
+    image: `${TOOL_IMAGE_DIR}/decoy.webp`,
     intro: '紙を人の形に切り、術者の気を移した身代わり。起こせば怪異の目を術者から逸らし、己のもとへ呼び寄せる。',
     effect: `安全地帯の足元にヒトガタを置き、もう一度使うと起動する。起動から${C.DECOY_DURATION}秒間、怪異はヒトガタへ引き寄せられる。`
       + '怪異は浄化済みの場所に入れないため、ヒトガタに近い霊障の縁へ回り込んで集まる。効果が切れるとヒトガタは消える。',
@@ -45,7 +45,7 @@ export const TOOL_CODEX = {
   circle: {
     id: 'circle',
     name: TOOLS.circle.name,
-    image: `${TOOL_IMAGE_DIR}/circle.png`,
+    image: `${TOOL_IMAGE_DIR}/circle.webp`,
     intro: '足元に浄めの陣を描き、詠唱を重ねて押し広げる術。陣の内に囚われた霊障を、まとめて祓い清める。',
     effect: '安全地帯で押し続けると、その場で詠唱が始まり、円陣が少しずつ広がる（一定の大きさで止まる）。'
       + '離した瞬間、円の中の霊障が浄化される。結界線と同じく、陣で分けられた霊障は最も広い一つを残して浄化される。',
@@ -65,7 +65,7 @@ export const TOOL_CODEX = {
   talisman: {
     id: 'talisman',
     name: TOOLS.talisman.name,
-    image: `${TOOL_IMAGE_DIR}/talisman.png`,
+    image: `${TOOL_IMAGE_DIR}/talisman.webp`,
     intro: '霊力を込めた護符を掲げ、術者を中心に守りの結界を纏う。符が燃え尽きるまでの間だけ、怪異の害を退ける。',
     effect: `発動すると術者を中心に円い結界が広がり、術者についてくる。${C.TALISMAN_DURATION}秒で符が燃え尽きて消える。結界の中では:`,
     effects: [
