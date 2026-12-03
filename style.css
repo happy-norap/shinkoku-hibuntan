@@ -460,6 +460,16 @@ body.title-leaving #title-screen { opacity: 0; pointer-events: none; }
 .cx-figure img[hidden] { display: none; }
 .cx-figure-fail { color: var(--cx-sub); font-size: calc(var(--fw, 400px) * 0.032); }
 .cx-figure-fail[hidden] { display: none; }
+.cx-figure-wait { color: var(--cx-sub); font-size: calc(var(--fw, 400px) * 0.032); letter-spacing: 0.1em; animation: dlgblink 2s ease-in-out infinite; }
+.cx-figure-wait[hidden] { display: none; }
+/* 画像の読み込み待ち（控えめな表示。操作は受けない） */
+.img-loading {
+  position: absolute; left: 0; right: 0; bottom: 14%; z-index: 7; text-align: center; pointer-events: none;
+  color: #d8c9ea; font-size: calc(var(--fw, 400px) * 0.036); letter-spacing: 0.15em;
+  text-shadow: 0 0 6px #000, 0 0 12px #000; animation: dlgblink 2s ease-in-out infinite;
+}
+.img-loading[hidden] { display: none; }
+.tu-root.pending .tu-panel { visibility: hidden; }
 .cx-tool .cx-name { text-align: center; }
 
 /* 法具のアンロック画面（戦闘後の会話の後・救出演出の前） */

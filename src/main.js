@@ -15,7 +15,7 @@ import { OCHI_SCENARIOS, setupOchiScenario, ONMYO_SCENARIOS, setupOnmyoScenario,
 import { DialogueSystem } from './dialogue/dialogueSystem.js';
 import { DialogueView } from './dialogue/dialogueView.js';
 import { DIALOGUES } from './dialogue/dialogueData.js';
-import { TalkDirector } from './dialogue/talk.js';
+import { TalkDirector, TalkScene } from './dialogue/talk.js';
 import { TalkView } from './dialogue/talkView.js';
 import { TALK_CHARACTERS, stageTalk } from './dialogue/talkData.js';
 import { simulateTrigger, REASON_LABELS } from './reinforcements.js';
@@ -24,6 +24,7 @@ import { TITLE_CONFIG } from './titleConfig.js';
 import { ToolUnlockView, buildArtsList, buildGuide, buildToolPage, buildEnemyList, buildEnemyPage } from './codexView.js';
 import { TOOL_CODEX } from './codexData.js';
 import { RELEASE, VERSION, VERSION_LABEL } from './buildInfo.js';
+import { preloadImages, demoteQueuedImages, imageQueueState, IMAGE_PRIORITY } from './images.js';
 import { decideLayoutMode, fitLandscapeField } from './layoutMode.js';
 
 const STEP = 1 / 60; // ゲーム更新は固定間隔
@@ -103,6 +104,7 @@ function startTalk(phase, { preview = false, onEnd = null, stageId = progress.st
   return talk.start(phase, stageId, {
     preview,
     wait: phase === 'pre' ? () => !renderer.banner : null,
+    imageReady: (src) => talkView.imageReady(src),
     onEnd: afterTalk(onEnd),
   });
 }
@@ -182,9 +184,26 @@ function preloadStagePortraits(stage) {
     const c = TALK_CHARACTERS[id];
     if (c && c.portraits) srcs.push(...Object.values(c.portraits));
   }
+  talkView.preload(preTalkSources(stage), IMAGE_PRIORITY.NOW); // 戦闘前の会話に要る立ち絵が最優先
+  talkView.preload(srcs, IMAGE_PRIORITY.POST);
   // このステージで授かる法具のイラスト（アンロック画面）
-  if (stage.reward && TOOL_CODEX[stage.reward]) srcs.push(TOOL_CODEX[stage.reward].image);
-  talkView.preload(srcs);
+  if (stage.reward && TOOL_CODEX[stage.reward]) preloadImages(TOOL_CODEX[stage.reward].image, IMAGE_PRIORITY.LATER);
+}
+/** 戦闘前の会話に要る立ち絵 */
+function preTalkSources(stage) {
+  const lines = stageTalk(stage.id, 'pre');
+  return lines ? new TalkScene({ lines, phase: 'pre' }).sources : [];
+}
+/** 戦闘中: 次のステージの戦闘前の会話の立ち絵と背景を、現在のステージの画像の後に 1 枚ずつ先読みする */
+let nextPreloaded = null;
+function preloadNextStage() {
+  const s = progress.stage;
+  if (nextPreloaded === s) return;
+  nextPreloaded = s;
+  const next = STAGES.main.find((x) => x.id === s.next);
+  if (!next) return;
+  talkView.preload(preTalkSources(next), IMAGE_PRIORITY.NEXT);
+  preloadImages(next.background, IMAGE_PRIORITY.NEXT_BG);
 }
 // 会話中の Space / Enter は会話を進めるだけ（戦闘の操作・結界には伝えない。キャプチャで先に受け取る）
 window.addEventListener('keydown', (e) => {
@@ -327,6 +346,9 @@ function loadStage(stage, { talk: withTalk = true } = {}) {
   toolUnlock.cancel(); // アンロック画面も閉じる（救出演出へは進めない）
   game.setUnlockedTools(progress.unlockedTools); // 解放済みの法具はステージを進んでも維持
   game.setStage(stage);
+  demoteQueuedImages(); // 前の場面の、まだ始めていない先読みは後回し
+  nextPreloaded = null;
+  if (withTalk && talkAuto) talkView.preload(preTalkSources(stage), IMAGE_PRIORITY.NOW); // 背景より先に頼む
   renderer.setStage(stage);
   renderer.showBanner(stageLabel(stage), stage.name);
   clearInfo = null;
@@ -597,6 +619,10 @@ function enterTitle() {
   showTitlePage('top');
   titleEl.hidden = false;
   layout();
+  // タイトルを見せた後に、最初のステージの戦闘前の会話の立ち絵を先読みする（表示・操作を遅らせない）
+  demoteQueuedImages();
+  const scene = titleScene;
+  setTimeout(() => { if (mode === 'title' && titleScene === scene) talkView.preload(preTalkSources(progress.stage), IMAGE_PRIORITY.NOW); }, 300);
 }
 
 function titleStart() {
@@ -793,7 +819,7 @@ const dev = {
           { speaker: 'player', text: '【確認】主人公が話者のとき（右は聞き手 40%）' },
         ];
       input.releaseAll();
-      talk.play(lines, { phase: expr === 'normal' ? 'post' : 'pre', mode: 'preview', id: `preview:${cid}:${expr}`, onEnd: () => { input.releaseAfterTalk(); acc = 0; } });
+      talk.play(lines, { phase: expr === 'normal' ? 'post' : 'pre', mode: 'preview', id: `preview:${cid}:${expr}`, imageReady: (src) => talkView.imageReady(src), onEnd: () => { input.releaseAfterTalk(); acc = 0; } });
     }
   },
   /**
@@ -1378,6 +1404,7 @@ function frameLoop(now) {
       game.update(STEP, input.state());
       acc -= STEP;
     }
+    preloadNextStage();
   }
   if (mode === 'game') {
     const events = game.drainEvents();
@@ -1445,6 +1472,7 @@ window.__dev = DEV ? dev : undefined;
 window.__dialogue = dialogue;
 window.__bgm = bgm; // BGM の確認用（current: 場面の曲・audible: 鳴っている曲・muted）
 window.__talk = { director: talk, view: talkView, renderer, toolUnlockLog }; // renderer: ステージタイトル（banner）の確認用
+window.__images = { state: imageQueueState }; // 画像の読み込みの確認用
 window.__ending = {
   start: DEV ? () => startEnding('dev') : undefined, // 開発者モード以外では起動できない
   get scene() { return ending; },

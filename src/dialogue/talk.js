@@ -17,7 +17,7 @@ export class TalkScene {
    * @param {string} [o.id]      識別用
    * @param {Function} [o.onEnd] 終わったとき 1 度だけ呼ぶ（reason: 'completed' | 'skipped'）
    */
-  constructor({ lines, phase = 'pre', id = '', onEnd = null, wait = null, characters = TALK_CHARACTERS, config = TALK_CONFIG }) {
+  constructor({ lines, phase = 'pre', id = '', onEnd = null, wait = null, imageReady = null, characters = TALK_CHARACTERS, config = TALK_CONFIG }) {
     this.lines = (lines || []).filter((l) => l && typeof l.text === 'string');
     this.phase = phase;
     this.id = id;
@@ -27,7 +27,10 @@ export class TalkScene {
     this.index = 0;
     // 'waiting'（ステージタイトルの終了待ち。何も表示しない）| 'open' | 'closing' | 'done'
     this.wait = wait;
-    this.state = this.lines.length ? (wait ? 'waiting' : 'open') : 'done';
+    this.state = this.lines.length ? 'open' : 'done';
+    this.imageReady = imageReady; // 立ち絵の準備ができたか (src) => boolean（失敗で終わったものも true）。無ければ待たない
+    this.loadT = 0;        // 立ち絵を待った時間（ステージタイトルの後）
+    this.timedOut = false; // 立ち絵を待ちきれずに始めた
     this.waitT = 0;    // 待った時間
     this.gapT = 0;     // タイトルが消えてからの時間
     this.t = 0;        // 開いてからの時間（表示のフェード用）
@@ -46,7 +49,26 @@ export class TalkScene {
     for (const side of ['left', 'right']) {
       if (!this.cast[side] && dc[side] && this.chars[dc[side]]) this.cast[side] = dc[side];
     }
+    // タイトルの終了待ち・立ち絵の読み込み待ち（揃っていれば待たずに始める）
+    if (this.state === 'open' && (wait || !this.imagesReady)) this.state = 'waiting';
   }
+
+  /** この会話に出る立ち絵のパス（重複なし） */
+  get sources() {
+    const out = new Set();
+    for (const side of ['left', 'right']) {
+      const id = this.cast[side];
+      if (!id) continue;
+      for (const l of this.lines) out.add(this.portraitSrc(id, l).src);
+    }
+    out.delete(null);
+    return [...out];
+  }
+
+  get imagesReady() { return !this.imageReady || this.sources.every((s) => this.imageReady(s)); }
+
+  /** 立ち絵の読み込みを待っている（ステージタイトルの後）。表示用 */
+  get loading() { return this.state === 'waiting' && this.loadT > 0; }
 
   get open() { return this.state === 'open'; }
   get done() { return this.state === 'done'; }
@@ -96,9 +118,16 @@ export class TalkScene {
       this.waitT += dt;
       const T = this.cfg.TITLE || {};
       const max = T.WAIT_MAX > 0 ? T.WAIT_MAX : Infinity;
-      if (this.gapT > 0 || this.wait() || this.waitT >= max) {
+      if (!this.wait || this.gapT > 0 || this.wait() || this.waitT >= max) {
+        // 立ち絵が揃うまで始めない（待ちきれなければ仮表示で始める）
+        if (!this.imagesReady) {
+          this.loadT += dt;
+          const lim = (this.cfg.LOAD && this.cfg.LOAD.TALK_MAX) || 0;
+          if (this.loadT < lim) return;
+          this.timedOut = true;
+        }
         this.gapT += dt;
-        if (this.gapT >= (T.GAP || 0) || this.waitT >= max) {
+        if (!this.wait || this.gapT >= (T.GAP || 0) || this.waitT >= max) {
           this.state = 'open';
           this.t = 0; // ここからフェードイン（OPEN_FADE）
         }
@@ -128,21 +157,26 @@ export class TalkScene {
     return null;
   }
 
+  /** そのセリフのときのキャラクターの姿 */
+  portraitSrc(id, l) {
+    const ps = (this.chars[id] || {}).portraits || {};
+    const def = this.cfg.DEFAULT_EXPRESSION[this.phase] || 'normal';
+    const expr = (l && l.speaker === id && l.expression) || def;
+    return { src: ps[expr] || ps.normal || null, expression: ps[expr] ? expr : 'normal' };
+  }
+
   /** 立ち絵の表示内容（キャラクターがいない側は null） */
   portrait(side) {
     const id = this.cast[side];
     if (!id) return null;
     const c = this.chars[id] || {};
     const l = this.line;
-    const def = this.cfg.DEFAULT_EXPRESSION[this.phase] || 'normal';
-    const expr = (l && l.speaker === id && l.expression) || def;
-    const ps = c.portraits || {};
-    const src = ps[expr] || ps.normal || null;
+    const { src, expression } = this.portraitSrc(id, l);
     const speaking = this.speakerSide === side;
     return {
       id,
       side,
-      expression: ps[expr] ? expr : 'normal',
+      expression,
       src,
       alpha: speaking ? this.cfg.SPEAKER_ALPHA : this.cfg.LISTENER_ALPHA,
       speaking,
@@ -161,6 +195,7 @@ export class TalkScene {
       id: this.id,
       phase: this.phase,
       state: this.state,
+      timedOut: this.timedOut,
       fade: this.fade,
       name: l.name ?? c.name ?? '',
       text: l.text,
@@ -234,21 +269,21 @@ export class TalkDirector {
    * @param {boolean} [o.preview] 開発者の確認（ゲームを止めて表示だけ。終了時の処理は onEnd だけ）
    * @param {Function} [o.onEnd]  終わったとき 1 度だけ呼ぶ（cancel では呼ばない）
    */
-  start(phase, stageId, { preview = false, onEnd = null, wait = null, variant = null } = {}) {
+  start(phase, stageId, { preview = false, onEnd = null, wait = null, variant = null, imageReady = null } = {}) {
     const lines = stageTalk(stageId, phase, this.talks, variant);
     if (!lines) return false;
-    return this.play(lines, { phase, mode: preview ? 'preview' : phase, id: `${stageId}:${phase}`, onEnd, wait });
+    return this.play(lines, { phase, mode: preview ? 'preview' : phase, id: `${stageId}:${phase}`, onEnd, wait, imageReady });
   }
 
   /**
    * 任意のセリフで会話を始める（開発者の立ち絵の確認など）。
    * wait: () => boolean。true になるまで何も表示しない（戦闘前: ステージタイトルが消え終わるまで）
    */
-  play(lines, { phase = 'pre', mode = 'preview', id = 'custom', onEnd = null, wait = null, config = this.cfg, keepFx = false } = {}) {
+  play(lines, { phase = 'pre', mode = 'preview', id = 'custom', onEnd = null, wait = null, imageReady = null, config = this.cfg, keepFx = false } = {}) {
     if (!keepFx) this.cancel();
     const serial = keepFx ? this.serial : ++this.serial;
     const scene = new TalkScene({
-      lines, phase, id, characters: this.chars, config,
+      lines, phase, id, characters: this.chars, config, imageReady,
       wait: wait && this.cfg.TITLE && this.cfg.TITLE.WAIT === false ? null : wait,
       onEnd: (reason) => {
         if (this.scene === scene) { this.scene = null; this.mode = null; }
@@ -280,13 +315,16 @@ export class TalkDirector {
     const useFx = !!(c && c.portraits && P && P.ENABLED !== false && !skipFx);
     if (!useFx) {
       if (!lines) return false;
-      return this.play(lines, { phase: 'post', mode: preview ? 'preview' : 'post', id: `${stageId}:post`, onEnd });
+      return this.play(lines, { phase: 'post', mode: preview ? 'preview' : 'post', id: `${stageId}:post`, onEnd, imageReady });
     }
     this.cancel();
     const serial = ++this.serial;
     const mode = preview ? 'preview' : 'post';
     const done = (reason) => { if (serial === this.serial && onEnd) onEnd(reason); };
+    // 戦闘後の会話は演出の続きで始まるので、会話の立ち絵も演出の前に揃えておく
+    const needs = lines ? new TalkScene({ lines, phase: 'post', characters: this.chars, config: this.cfg }).sources : [];
     const fx = new PurifyFx({
+      needs,
       charId, character: c, toTalk: !!lines, imageReady, config: this.cfg,
       onPhase: (ph) => {
         if (ph !== 'toTalk' || !lines || serial !== this.serial) return;
@@ -296,6 +334,7 @@ export class TalkDirector {
           config: { ...this.cfg, OPEN_FADE: fx.duration('toTalk') },
           onEnd: done,
         });
+        if (fx.timedOut && this.scene) this.scene.timedOut = true; // 間に合わない立ち絵は会話でも仮表示
       },
       onEnd: () => {
         if (this.fx === fx) this.fx = null;
@@ -348,6 +387,12 @@ export class TalkDirector {
 
   get view() {
     return this.scene ? this.scene.view : null;
+  }
+
+  /** 画像の読み込みを待っている時間（秒）。待っていなければ 0。表示用 */
+  get loadingT() {
+    if (this.fx) return this.fx.started ? 0 : this.fx.gateT;
+    return this.scene && this.scene.loading ? this.scene.loadT : 0;
   }
 
   /** 浄化演出の表示内容（無ければ null） */

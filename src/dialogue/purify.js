@@ -6,6 +6,7 @@
 //   E fade    光が消えて正気に戻った姿が見える（位置・大きさは変えない）
 //   F after   正気に戻った姿の余韻
 //   G toTalk  立ち絵が中央から右の位置へ移動（会話があれば主人公と会話ウインドウが現れる。無ければ立ち絵が消える）
+// 始める前に、穢れた姿・正気に戻った姿・続く会話の立ち絵がすべて揃うのを待つ（LOAD.PURIFY_MAX まで。待つ間は A の手前で何も出さない）
 // 秒は TALK_CONFIG.PURIFY。立ち絵の読み込みが間に合わなければ A・D を最大 LOAD_WAIT_MAX 秒だけ延ばす（空白・ちらつきを出さない）
 import { TALK_CONFIG } from './talkData.js';
 
@@ -26,7 +27,7 @@ export class PurifyFx {
    * @param {Function} [o.onPhase]      段階が変わったとき (phase) => void
    * @param {Function} [o.onEnd]        G が終わったとき 1 度だけ
    */
-  constructor({ charId, character = null, toTalk = false, imageReady = null, onPhase = null, onEnd = null, config = TALK_CONFIG }) {
+  constructor({ charId, character = null, toTalk = false, imageReady = null, needs = [], onPhase = null, onEnd = null, config = TALK_CONFIG }) {
     this.charId = charId;
     this.character = character || {};
     this.toTalk = toTalk;
@@ -42,6 +43,11 @@ export class PurifyFx {
     this.swapWhite = null;  // 切り替えた瞬間の白の量（テスト用。1 = 完全に白い）
     this.finished = false;
     this.endCalls = 0;
+    // 画像の準備待ち（演出の時間は進めない）
+    this.needs = [...new Set([this.srcs.corrupted, this.srcs.normal, ...needs].filter(Boolean))];
+    this.started = false;
+    this.gateT = 0;
+    this.timedOut = false; // 待ちきれずに仮表示で始めた
   }
 
   get phase() { return this.finished ? 'done' : PURIFY_PHASES[this.index]; }
@@ -84,6 +90,15 @@ export class PurifyFx {
 
   update(dt) {
     if (this.finished) return;
+    if (!this.started) {
+      const ok = this.needs.every((s) => this.ready(s));
+      if (!ok) {
+        this.gateT += dt;
+        if (this.gateT < ((this.cfg.LOAD && this.cfg.LOAD.PURIFY_MAX) || 0)) return;
+        this.timedOut = true;
+      }
+      this.started = true;
+    }
     this.t += dt;
     this.elapsed += dt;
     // 長いフレーム（タブの切り替えなど）でも段階を飛ばしすぎない: 1 回の更新で進めるのは時間を使い切った段階だけ
@@ -103,6 +118,7 @@ export class PurifyFx {
   /** 演出を最後まで飛ばす（開発者の確認用） */
   skipAll() {
     if (this.finished) return;
+    this.started = true;
     if (!this.swapped) { this.swapWhite = 1; this.swapped = true; }
     // G に入ったことを知らせてから終える（会話があればここで始まる）
     const last = PURIFY_PHASES.length - 1;
@@ -188,6 +204,7 @@ export class PurifyFx {
       glow: this.glow,
       slide: this.slide,
       toTalk: this.toTalk,
+      timedOut: this.timedOut,
       color: this.character.color || '#444',
       glyph: this.character.glyph || (this.character.name || '?').slice(0, 1),
       layout: { scale: 1, x: 0, y: 0, flip: false, anchorX: 0.5, anchorY: 1, ...(this.character.layout || {}) },

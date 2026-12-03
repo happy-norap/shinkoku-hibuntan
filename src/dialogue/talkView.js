@@ -5,6 +5,7 @@
 // スマートフォン横画面（setLayoutMode('landscape')）: 層は #frame の中のまま、CSS で画面全体（セーフエリアの内側）に広げ、
 //   立ち絵の位置・大きさは TALK_CONFIG.LANDSCAPE（画面全体に対する割合）で決める。会話の進行・演出の状態には触れない。
 import { TALK_CONFIG } from './talkData.js';
+import { requestImage, whenDecoded, IMAGE_PRIORITY } from '../images.js';
 
 export class TalkView {
   /**
@@ -32,18 +33,14 @@ export class TalkView {
       const ph = el('div', 'talk-ph'); // 画像が読み込めないときの仮表示
       box.append(img, ph);
       this.root.appendChild(box);
-      this.sides[side] = { box, img, ph, src: null, failed: false, key: '' };
-      img.addEventListener('error', () => {
-        const s = this.sides[side];
-        s.failed = true;
-        img.hidden = true;
-        ph.hidden = false;
-      });
+      this.sides[side] = { box, img, ph, src: null, failed: false, key: '', token: 0, shownSrc: null, fallback: false };
       img.addEventListener('load', () => {
         this.applyAspect(side);
         // 横画面は縦横比で位置・大きさが変わるので、次の update で置き直す
         if (this.mode === 'landscape') { this.sides[side].key = ''; this.key = ''; }
       });
+      img.hidden = true;
+      ph.hidden = true;
     }
 
     this.win = el('div', 'talk-window');
@@ -75,12 +72,8 @@ export class TalkView {
     this.fxBox.append(this.fxImg, this.fxPh);
     this.fxLight = el('div', 'talk-fx-light');
     this.fxRoot.append(this.fxBox, this.fxLight);
-    this.fx = { src: null, failed: false, key: '' };
-    this.fxImg.addEventListener('error', () => {
-      this.fx.failed = true;
-      this.fxImg.hidden = true;
-      this.fxPh.hidden = false;
-    });
+    this.fxImg.hidden = true;
+    this.fx = { src: null, failed: false, key: '', token: 0, shownSrc: null, fallback: false, img: this.fxImg, ph: this.fxPh };
     this.fxImg.addEventListener('load', () => {
       const { naturalWidth: w, naturalHeight: h } = this.fxImg;
       if (w > 0 && h > 0) this.fxBox.style.aspectRatio = `${w} / ${h}`;
@@ -94,7 +87,14 @@ export class TalkView {
     frame.appendChild(this.fxRoot);
     frame.appendChild(this.root);
 
-    // 立ち絵の先読み（src → { img, done, ok }）。読み込みの失敗も「終わった」とみなす（進行を止めない）
+    // 画像の読み込み待ちの表示（控えめ。待ちが長いときだけ）
+    this.loadEl = el('div', 'img-loading');
+    this.loadEl.hidden = true;
+    this.loadEl.setAttribute('role', 'status');
+    this.loadEl.textContent = (config.LOAD && config.LOAD.NOTE) || '';
+    frame.appendChild(this.loadEl);
+
+    // 頼んだ立ち絵（src → images.js の entry。画像の実体は images.js のキャッシュ）。読み込みの失敗も「終わった」とみなす（進行を止めない）
     this.cache = new Map();
 
     this.onAdvance = () => director.advance();
@@ -163,32 +163,62 @@ export class TalkView {
   }
 
   /** 立ち絵を先読みする（ステージの開始時）。読み込めなくても何もしない */
-  preload(srcs) {
+  preload(srcs, priority = IMAGE_PRIORITY.POST) {
     for (const src of srcs) {
-      if (!src || this.cache.has(src)) continue;
-      const img = new Image();
-      const entry = { img, done: false, ok: false };
-      img.onload = () => {
-        entry.done = true;
-        entry.ok = true;
-        // 表示の前にデコードを済ませておく（切り替えの瞬間の空白を防ぐ）
-        if (img.decode) img.decode().catch(() => {});
-      };
-      img.onerror = () => { entry.done = true; };
-      img.src = src;
-      this.cache.set(src, entry);
+      const e = requestImage(src, priority);
+      if (e) this.cache.set(src, e);
     }
   }
 
-  /** その画像の読み込みが終わったか（失敗も true）。先読みしていなければ今から読み込む */
+  /**
+   * その画像を表示できるか（読み込みとデコードが終わった。失敗で終わったものも true）。先読みしていなければ今から読み込む。
+   * 浄化演出の切り替え先は、演出の img への反映（デコード）まで終わってから true
+   */
   imageReady(src) {
     if (!src) return true;
     const e = this.cache.get(src);
-    if (!e) {
-      this.preload([src]);
-      return false;
+    if (!e || !e.done) {
+      if (!e || e.priority > IMAGE_PRIORITY.NOW) this.preload([src], IMAGE_PRIORITY.NOW);
+      return !!(this.cache.get(src) || {}).done;
     }
-    return e.done || (e.img.complete && e.img.naturalWidth > 0);
+    const fx = this.fx;
+    if (e.ok && fx.src === src && !this.fxRoot.hidden && fx.shownSrc !== src && !fx.failed) return false;
+    return true;
+  }
+
+  /**
+   * img に画像を出す。読み込みとデコードが終わるまでは出さない（途中までの画像を見せない）。
+   * 待つ間は前の画像も出さない。失敗・待ちきれなかったとき（fallback）は仮の枠。後から届いたら差し替える
+   * @param {object} s { img, ph, token, shownSrc, failed, fallback }
+   */
+  showImage(s, src) {
+    const token = ++s.token; // 古い読み込みの結果を今の表示に反映しない
+    s.failed = false;
+    s.shownSrc = null;
+    s.img.hidden = true;
+    s.ph.hidden = !!src && !s.fallback;
+    if (!src) {
+      s.img.removeAttribute('src');
+      return;
+    }
+    const e = requestImage(src, IMAGE_PRIORITY.NOW);
+    this.cache.set(src, e);
+    e.whenDone(() => {
+      if (token !== s.token) return;
+      if (!e.ok) {
+        s.failed = true;
+        s.ph.hidden = false;
+        return;
+      }
+      if (s.img.getAttribute('src') !== src) s.img.src = src;
+      whenDecoded(s.img, (ok) => {
+        if (token !== s.token) return;
+        if (!ok) { s.failed = true; s.ph.hidden = false; return; }
+        s.shownSrc = src;
+        s.img.hidden = false;
+        s.ph.hidden = true;
+      });
+    });
   }
 
   /** 毎フレーム呼ぶ。表示内容が変わったときだけ DOM を書き換える */
@@ -200,6 +230,8 @@ export class TalkView {
     this.dimEl.hidden = !(dim > 0);
     if (dim > 0) this.dimEl.style.opacity = dim.toFixed(4);
     this.updateFx(fv, v);
+    const L = this.cfg.LOAD;
+    this.loadEl.hidden = !(L && this.director.loadingT > L.NOTE_DELAY);
     if (!v || v.state === 'waiting') {
       // 会話が無い・ステージタイトルの終了待ち: 立ち絵も会話ウインドウも出さない
       if (!this.root.hidden) {
@@ -242,6 +274,8 @@ export class TalkView {
       s.key = '';
       return;
     }
+    s.fallback = !!(this.director.scene && this.director.scene.timedOut);
+    if (s.fallback && !s.shownSrc) s.ph.hidden = false;
     s.box.hidden = false;
     s.box.style.opacity = String(p.alpha);
     s.box.classList.toggle('speaking', p.speaking);
@@ -253,18 +287,11 @@ export class TalkView {
     s.ph.textContent = p.glyph;
     if (p.src !== s.src) {
       s.src = p.src;
-      s.failed = false;
       s.box.style.aspectRatio = '3 / 4';
-      if (p.src) {
-        s.img.hidden = false;
-        s.ph.hidden = true;
-        s.img.src = p.src;
-        if (s.img.complete && s.img.naturalWidth) this.applyAspect(side);
-      } else {
-        s.img.hidden = true;
-        s.img.removeAttribute('src');
-        s.ph.hidden = false;
-      }
+      this.showImage(s, p.src);
+      if (p.src && s.img.getAttribute('src') === p.src && s.img.complete && s.img.naturalWidth) this.applyAspect(side);
+    } else if (s.failed && requestImage(p.src).state !== 'failed') {
+      this.showImage(s, p.src); // 失敗した画像の読み直しが始まった
     }
     const nw = s.img.naturalWidth;
     const nh = s.img.naturalHeight;
@@ -287,6 +314,7 @@ export class TalkView {
       if (!this.fxRoot.hidden) {
         this.fxRoot.hidden = true;
         this.fx.key = '';
+        this.fx.fallback = false;
         this.fxRoot.dataset.phase = '';
       }
       return;
@@ -319,20 +347,15 @@ export class TalkView {
     box.style.filter = fv.glow > 0 ? `brightness(${(1 + fv.glow).toFixed(3)})` : '';
     box.style.setProperty('--pc', fv.color);
     this.fxPh.textContent = fv.glyph;
+    this.fx.fallback = !!fv.timedOut;
+    if (this.fx.fallback && !this.fx.shownSrc) this.fxPh.hidden = false;
     if (fv.src !== this.fx.src) {
       this.fx.src = fv.src;
-      this.fx.failed = false;
-      if (fv.src) {
-        this.fxImg.hidden = false;
-        this.fxPh.hidden = true;
-        this.fxImg.src = fv.src;
-        const { naturalWidth: w, naturalHeight: hh } = this.fxImg;
-        if (this.fxImg.complete && w > 0) box.style.aspectRatio = `${w} / ${hh}`;
-      } else {
-        this.fxImg.hidden = true;
-        this.fxImg.removeAttribute('src');
-        this.fxPh.hidden = false;
-      }
+      this.showImage(this.fx, fv.src);
+      const { naturalWidth: w, naturalHeight: hh } = this.fxImg;
+      if (this.fxImg.getAttribute('src') === fv.src && this.fxImg.complete && w > 0) box.style.aspectRatio = `${w} / ${hh}`;
+    } else if (this.fx.failed && requestImage(fv.src).state !== 'failed') {
+      this.showImage(this.fx, fv.src);
     }
     box.dataset.expression = fv.expression;
     // 白い光: 立ち絵の中心から広がる（spread 1 で画面の最も遠い隅まで真っ白）

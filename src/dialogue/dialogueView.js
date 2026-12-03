@@ -3,6 +3,8 @@
 // - ストーリー会話: プレイエリアの下部に会話ウィンドウ。クリック・タップで次へ
 // プレイエリア（#frame）の中に置くので、スマートフォンの方向パッド・法具ボタン（#controls）は覆わない。
 
+import { requestImage, IMAGE_PRIORITY } from '../images.js';
+
 export class DialogueView {
   /**
    * @param {HTMLElement} frame  プレイエリア（#frame）
@@ -94,17 +96,21 @@ function el(tag, cls) {
 
 /** 立ち絵: 画像があれば画像、なければ仮の枠（色と一文字）。立ち絵の指定が無ければ枠ごと隠す */
 function setPortrait(box, p) {
+  const token = (box.imageToken || 0) + 1;
+  box.imageToken = token; // 前のセリフの画像が後から届いても、今の立ち絵に出さない
   box.textContent = '';
   box.hidden = !p;
   if (!p) return;
   box.style.setProperty('--pc', p.color);
-  if (p.src) {
+  box.textContent = p.glyph; // 読み込みが済んでいない・読み込めないときは仮の枠（戦闘は止めない）
+  const e = p.src ? requestImage(p.src, IMAGE_PRIORITY.BACKGROUND) : null;
+  if (!e) return;
+  e.whenDone(() => {
+    if (box.imageToken !== token || !e.ok) return;
     const img = new Image();
     img.alt = '';
-    img.onerror = () => { img.remove(); box.textContent = p.glyph; }; // 読み込めなければ仮の枠
-    img.src = p.src;
-    box.appendChild(img);
-  } else {
-    box.textContent = p.glyph;
-  }
+    img.decoding = 'sync';
+    img.src = p.src; // 読み込み・デコード済み
+    box.replaceChildren(img);
+  });
 }

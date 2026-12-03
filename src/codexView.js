@@ -3,6 +3,10 @@
 // どちらも表示だけで、法具の解放・進行・記録には触れない。
 import { TOOL_CODEX, TOOL_ORDER, BASIC_GUIDE, ENEMY_CODEX, ENEMY_CLASSES } from './codexData.js';
 import { drawEnemyIcon } from './codexIcons.js';
+import { requestImage, whenDecoded, IMAGE_PRIORITY } from './images.js';
+
+const FIGURE_TIMEOUT = 30; // 図の読み込みを待つ上限（秒）。超えたら「読み込めませんでした」（後から届けば絵を出す）
+const UNLOCK_WAIT_MAX = 10; // 法具解放画面を出すまで絵を待つ上限（秒）
 
 const el = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -20,11 +24,26 @@ export function toolFigure(tool) {
   img.draggable = false;
   const fail = el('div', 'cx-figure-fail', '（絵を読み込めませんでした）');
   fail.hidden = true;
-  img.addEventListener('error', () => { img.hidden = true; fail.hidden = false; fig.dataset.state = 'failed'; });
-  img.addEventListener('load', () => { fig.dataset.state = 'loaded'; });
+  const wait = el('div', 'cx-figure-wait', '― 絵を開いています ―');
+  img.hidden = true;
   fig.dataset.state = 'loading';
-  img.src = tool.image;
-  fig.append(img, fail);
+  fig.append(img, wait, fail);
+  // 読み込みとデコードが終わってから出す（この図だけに反映するので、別の項目を開いた後に届いても混ざらない）
+  const set = (state) => {
+    fig.dataset.state = state;
+    img.hidden = state !== 'loaded';
+    fail.hidden = state !== 'failed';
+    wait.hidden = state !== 'loading';
+  };
+  const timer = setTimeout(() => { if (fig.dataset.state === 'loading') set('failed'); }, FIGURE_TIMEOUT * 1000);
+  const e = requestImage(tool.image, IMAGE_PRIORITY.OPEN);
+  e.whenDone(() => {
+    clearTimeout(timer);
+    if (!e.ok) { set('failed'); return; }
+    img.src = tool.image;
+    whenDecoded(img, (ok) => set(ok ? 'loaded' : 'failed'));
+
+  });
   return fig;
 }
 
@@ -92,6 +111,11 @@ export class ToolUnlockView {
     this.btn.type = 'button';
     this.panel.append(this.head, this.scroll, this.btn);
     this.root.appendChild(this.panel);
+    this.note = el('div', 'img-loading', '― 法具の姿を映しています ―'); // 絵を待つ間の控えめな表示
+    this.note.hidden = true;
+    this.root.appendChild(this.note);
+    this.pending = false; // 絵を待っている（まだ画面を見せていない・閉じられない）
+    this.token = 0;
     parent.appendChild(this.root);
     this.toolId = null;
     this.onClose = null;
@@ -114,11 +138,30 @@ export class ToolUnlockView {
     this.root.hidden = false;
     this.root.classList.remove('closing');
     this.openedAt = performance.now();
+    // 絵が揃ってから見せる（揃っていれば待たない。待ちきれなければ説明だけ先に見せる）。待つ間の入力では閉じない
+    const token = ++this.token;
+    const e = requestImage(TOOL_CODEX[toolId].image, IMAGE_PRIORITY.OPEN);
+    this.setPending(!e.done);
+    if (!e.done) {
+      const go = () => {
+        if (token !== this.token || !this.pending) return;
+        this.setPending(false);
+        this.openedAt = performance.now();
+      };
+      setTimeout(go, UNLOCK_WAIT_MAX * 1000);
+      e.whenDone(go);
+    }
     return true;
   }
 
+  setPending(v) {
+    this.pending = v;
+    this.root.classList.toggle('pending', v);
+    this.note.hidden = !v;
+  }
+
   /** 開いてから minOpen 秒たったか（前の画面の Enter・タップを持ち越さない） */
-  get ready() { return this.open && performance.now() - this.openedAt >= this.minOpen * 1000; }
+  get ready() { return this.open && !this.pending && performance.now() - this.openedAt >= this.minOpen * 1000; }
 
   /** Enter / Space（main.js のキー操作から） */
   key() {
@@ -130,6 +173,7 @@ export class ToolUnlockView {
     const cb = this.onClose;
     this.onClose = null;
     this.toolId = null;
+    this.token++;
     this.root.hidden = true;
     this.closeCount++;
     if (cb) cb();
@@ -138,6 +182,8 @@ export class ToolUnlockView {
 
   /** やり直し・ステージ移動などで、閉じる処理（次の演出）を呼ばずに消す */
   cancel() {
+    this.token++; // 待っている絵が後から届いても何もしない
+    this.setPending(false);
     this.onClose = null;
     this.toolId = null;
     this.root.hidden = true;

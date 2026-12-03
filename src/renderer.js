@@ -15,7 +15,7 @@ const CURSE_COLORS = {
 /** 操作混乱の向きの記号（プレイヤーの頭上に出す） */
 const CURSE_MARKS = { flipV: '⇅', flipH: '⇄', flipAll: '✣', seal: '封', slow: '鈍' };
 import { angleDiff as angleDiffR, enemyDrawScale } from './enemies.js';
-import { loadImage, preloadImages, imageReady, drawImageFit } from './images.js';
+import { loadImage, preloadImages, imageReady, drawImageFit, IMAGE_PRIORITY } from './images.js';
 import { toadPose, stepToad, stepLeech, leechOutline } from './enemyAnim.js';
 import { ENDING_CONFIG } from './ending/config.js';
 import { SHINSHI } from './stageConfig.js';
@@ -121,16 +121,16 @@ export class Renderer {
 
   /** ステージ切り替え時の背景・演出の準備 */
   setStage(stage) {
-    this.stageBg = loadImage(stage && stage.background);
+    this.stageBg = loadImage(stage && stage.background, IMAGE_PRIORITY.BACKGROUND);
     this.stageBgPrev = null; // 切り替え前の背景（鎮静後の差し替えで重ねて消す）
     this.stageBgFade = 1;
     this.pacifiedBg = stage && stage.pacifiedBackground ? stage.pacifiedBackground : null;
     // 救出演出・鎮静後の画像は先に読み込んでおく（出た瞬間に仮表示が挟まらないように）
-    if (stage) preloadImages(stage.rescuedImage, stage.pacifiedBackground);
+    if (stage) preloadImages([stage.rescuedImage, stage.pacifiedBackground], IMAGE_PRIORITY.LATER);
     if (stage && stage.finale) {
       // 最終ステージではエンディングの画像も先読みする
-      preloadImages(ENDING_CONFIG.DEITY.ragingImage, ENDING_CONFIG.DEITY.calmImage,
-        Object.values(SHINSHI).map((s) => s.endingImage));
+      preloadImages([ENDING_CONFIG.DEITY.ragingImage, ENDING_CONFIG.DEITY.calmImage,
+        Object.values(SHINSHI).map((s) => s.endingImage)], IMAGE_PRIORITY.LATER);
     }
     if (stage && !stage.rescue) {
       // 救出対象がいないステージ（女神など）では、背景中央の囚われた人影を描かない
