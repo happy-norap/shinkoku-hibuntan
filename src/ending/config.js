@@ -2,7 +2,7 @@
 // 文言・時間配分・救出された女性・差し替え用の画像はここで変更する。
 //
 // ※ 神霊の正体や怒りの原因は未決定のため、ここでは扱わない。
-import { characterImages } from '../stageConfig.js';
+import { characterImages } from '../stageConfig.js?v=0.9.2-beta';
 
 export const ENDING_CONFIG = {
   TITLE: '鎮まりし神',

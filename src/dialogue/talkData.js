@@ -16,7 +16,7 @@
 // ■ 立ち絵の差し替え: 同じ名前の WebP を置き換える（元の PNG を差し替えたときは WebP に変換し直す。README「画像の軽量化」）（主人公は player/normal_portrait.webp）。
 //   表示位置・倍率は TALK_CHARACTERS の layout で調整する（画像自体は加工しない）。
 
-import { CHARACTER_IMAGE_DIR } from '../stageConfig.js';
+import { CHARACTER_IMAGE_DIR } from '../stageConfig.js?v=0.9.2-beta';
 
 /** 会話画面の表示設定（暫定） */
 export const TALK_CONFIG = {

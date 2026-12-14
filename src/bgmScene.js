@@ -8,7 +8,7 @@
 //                → 神霊戦 = goddess_battle → 鎮静: 1.5 秒で消して浄化演出の間は無音 → エンドの会話 = dialogue
 //                → エンディング = ending
 //   ゲームオーバー = continue
-import { BGM_SETTINGS } from './bgmConfig.js';
+import { BGM_SETTINGS } from './bgmConfig.js?v=0.9.2-beta';
 
 /**
  * @param {object} s

@@ -1,7 +1,7 @@
 // 仮の背景イラスト（Canvas で描いたオリジナル画）。
 // 夜明けの神社と、解放された女性。本番イラストに差し替える場合は
 // createArt() が同じサイズの画像（canvas / img）を返すようにすればよい。
-import { mulberry32 } from './game.js';
+import { mulberry32 } from './game.js?v=0.9.2-beta';
 
 /**
  * @param {object} [opts]

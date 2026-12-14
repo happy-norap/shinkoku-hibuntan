@@ -1,6 +1,6 @@
 // エンディングの進行（タイムライン）。描画や DOM に依存しない。
 // 描画側は、ここが計算する値（calm, fog, light, dialogue など）を読むだけにする。
-import { ENDING_CONFIG } from './config.js';
+import { ENDING_CONFIG } from './config.js?v=0.9.2-beta';
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
 const smooth = (x) => {

@@ -5,11 +5,11 @@
 //   討伐処理・浄化率の更新 → 浄化率のクリア（優先。増援は出さない）→ 増援の判定 → 出現・復活
 //   → 生存数を数え直す → 全滅クリアの判定
 // 発動の履歴は Game.reset（やり直し・ステージ切り替え）で作り直すので、必ず初期状態から始まる。
-import { CONFIG } from './config.js';
-import { REINFORCE_CONFIG } from './reinforcementConfig.js';
-import { getCell, UNCLAIMED, TRAIL } from './territory.js';
-import { fitsAt } from './enemies.js';
-import { isBoundaryCell } from './boundary.js';
+import { CONFIG } from './config.js?v=0.9.2-beta';
+import { REINFORCE_CONFIG } from './reinforcementConfig.js?v=0.9.2-beta';
+import { getCell, UNCLAIMED, TRAIL } from './territory.js?v=0.9.2-beta';
+import { fitsAt } from './enemies.js?v=0.9.2-beta';
+import { isBoundaryCell } from './boundary.js?v=0.9.2-beta';
 
 export const SIDES = ['top', 'right', 'bottom', 'left'];
 export const REASON_LABELS = {

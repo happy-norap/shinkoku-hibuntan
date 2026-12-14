@@ -1,8 +1,8 @@
 // エンディング「鎮まりし神」の描画（仮の Canvas 描画）。
 // 進行は EndingScene が決め、ここはその値を絵にするだけ。
 // 画像が設定されていれば（ending/config.js）、仮描画の代わりに画像を使う。
-import { drawWoman, createArt } from '../art.js';
-import { loadImage, imageReady as ready, softEdgeImage, drawImageFit } from '../images.js';
+import { drawWoman, createArt } from '../art.js?v=0.9.2-beta';
+import { loadImage, imageReady as ready, softEdgeImage, drawImageFit } from '../images.js?v=0.9.2-beta';
 
 const W = 480;
 const H = 640;

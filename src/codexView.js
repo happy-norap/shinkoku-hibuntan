@@ -1,9 +1,11 @@
 // 法具のアンロック画面と図鑑（法術之巻・怪異之巻）の表示（2026-11-27）。
-// 解説は src/codexData.js（アンロック画面と法術之巻で同じデータ）。怪異のアイコンは src/codexIcons.js（既存の描画）。
+// 解説は src/codexData.js（アンロック画面と法術之巻で同じデータ。文章は content/ja/codex.json）。
+// 文章は textContent で入れる（HTML として解釈しない）。空欄の項目は見出しごと出さない。怪異のアイコンは src/codexIcons.js（既存の描画）。
 // どちらも表示だけで、法具の解放・進行・記録には触れない。
-import { TOOL_CODEX, TOOL_ORDER, BASIC_GUIDE, ENEMY_CODEX, ENEMY_CLASSES } from './codexData.js';
-import { drawEnemyIcon } from './codexIcons.js';
-import { requestImage, whenDecoded, IMAGE_PRIORITY } from './images.js';
+import { TOOL_CODEX, TOOL_ORDER, BASIC_GUIDE, ENEMY_CODEX, ENEMY_CLASSES, CLASS_LABELS, CODEX_LABELS } from './codexData.js?v=0.9.2-beta';
+import { textToBlocks, isBlank, ENEMY_CAUTION_LABELS } from './codexText.js?v=0.9.2-beta';
+import { drawEnemyIcon } from './codexIcons.js?v=0.9.2-beta';
+import { requestImage, whenDecoded, IMAGE_PRIORITY } from './images.js?v=0.9.2-beta';
 
 const FIGURE_TIMEOUT = 30; // 図の読み込みを待つ上限（秒）。超えたら「読み込めませんでした」（後から届けば絵を出す）
 const UNLOCK_WAIT_MAX = 10; // 法具解放画面を出すまで絵を待つ上限（秒）
@@ -47,47 +49,59 @@ export function toolFigure(tool) {
   return fig;
 }
 
-/** 解説の 1 項目（見出し + 本文 or 箇条） */
-function section(head, body) {
-  const s = el('div', 'cx-sec');
-  s.appendChild(el('div', 'cx-sec-head', head));
-  if (Array.isArray(body)) {
+/**
+ * 文章を表示の要素にする（改行はそのまま、空行は段落の区切り = 少し間を空ける、行頭「- 」「・」は箇条書き、「## 」は小見出し。src/codexText.js の textToBlocks）。
+ * @param {string} text  @param {string} [pClass] 段落の class（既定 cx-text）
+ * @returns {HTMLElement[]}
+ */
+export function textBlocks(text, pClass = 'cx-text') {
+  return textToBlocks(text).flatMap((b) => {
+    if (b.type === 'p') return b.text.split(/\n(?:[ \t　]*\n)+/).map((t) => el('p', pClass, t));
+    if (b.type === 'h') return el('div', 'cx-subhead', b.text);
     const ul = el('ul', 'cx-list');
-    for (const t of body) ul.appendChild(el('li', null, t));
-    s.appendChild(ul);
-  } else {
-    s.appendChild(el('p', 'cx-text', body));
-  }
-  return s;
+    for (const t of b.items) ul.appendChild(el('li', null, t));
+    return ul;
+  });
 }
 
+/** 解説の 1 項目（見出し + 本文）。本文が空欄なら null（見出しごと出さない）。見出しが空欄なら本文だけ */
+function section(head, text) {
+  if (isBlank(text)) return null;
+  const s = el('div', 'cx-sec');
+  if (!isBlank(head)) s.appendChild(el('div', 'cx-sec-head', head));
+  s.append(...textBlocks(text));
+  return s;
+}
+/** null を除いて加える */
+const add = (parent, ...nodes) => { for (const n of nodes) if (n) parent.appendChild(n); };
+
 /**
- * 法具の解説の本体（名称・イラスト・紹介・効果・対象・回数・操作・注意）。アンロック画面と法術之巻で共通。
+ * 法具の解説の本体（名称・イラスト・紹介文・効果・使用回数・操作方法・注意事項。対象・持続時間は空欄なので出ない）。アンロック画面と法術之巻で共通。
  * @param {string} id 法具 ID
  */
 export function buildToolBody(id) {
   const t = TOOL_CODEX[id];
   const box = el('div', 'cx-tool');
   box.dataset.tool = id;
+  const L = CODEX_LABELS;
   box.appendChild(el('div', 'cx-name', t.name));
   box.appendChild(toolFigure(t));
-  box.appendChild(el('p', 'cx-intro', t.intro));
-  const eff = section('効果', t.effect);
-  if (t.effects) {
-    const ul = el('ul', 'cx-list');
-    for (const x of t.effects) ul.appendChild(el('li', null, x));
-    eff.appendChild(ul);
+  add(box, ...textBlocks(t.intro, 'cx-intro'));
+  add(box, section(L.toolEffect, t.effect), section(L.toolTarget, t.target), section(L.toolDuration, t.duration), section(L.toolUses, t.uses));
+  // 操作: PC・スマホのうち空欄の行は出さない（両方空欄なら見出しごと出さない）
+  const rows = [[L.toolPc, t.pc], [L.toolMobile, t.mobile]].filter(([, v]) => !isBlank(v));
+  if (rows.length || !isBlank(t.opsNote)) {
+    const ops = el('div', 'cx-sec');
+    if (!isBlank(L.toolOps)) ops.appendChild(el('div', 'cx-sec-head', L.toolOps));
+    if (rows.length) {
+      const tbl = el('div', 'cx-ops');
+      for (const [k, v] of rows) tbl.append(el('span', 'cx-ops-k', k), el('span', 'cx-ops-v', v));
+      ops.appendChild(tbl);
+    }
+    ops.append(...textBlocks(t.opsNote)); // PC・スマホ共通の説明
+    box.appendChild(ops);
   }
-  box.appendChild(eff);
-  box.appendChild(section('対象', t.target));
-  box.appendChild(section('使える回数', t.uses));
-  const ops = el('div', 'cx-sec');
-  ops.appendChild(el('div', 'cx-sec-head', '操作'));
-  const tbl = el('div', 'cx-ops');
-  tbl.append(el('span', 'cx-ops-k', 'PC'), el('span', 'cx-ops-v', t.pc), el('span', 'cx-ops-k', 'スマホ'), el('span', 'cx-ops-v', t.mobile));
-  ops.appendChild(tbl);
-  box.appendChild(ops);
-  if (t.notes && t.notes.length) box.appendChild(section('注意', t.notes));
+  add(box, section(L.toolNotes, t.notes));
   return box;
 }
 
@@ -214,7 +228,8 @@ export function buildArtsList() {
   const g = el('button', 'cx-item cx-guide');
   g.type = 'button';
   g.dataset.act = 'guide';
-  g.append(el('span', 'cx-item-name', BASIC_GUIDE.title), el('span', 'cx-item-sub', '移動・結界・浄化・操作'));
+  g.append(el('span', 'cx-item-name', BASIC_GUIDE.title));
+  if (!isBlank(BASIC_GUIDE.subtitle)) g.append(el('span', 'cx-item-sub', BASIC_GUIDE.subtitle));
   body.appendChild(g);
   for (const id of TOOL_ORDER) {
     const t = TOOL_CODEX[id];
@@ -234,14 +249,20 @@ export function buildGuide() {
   const page = el('div', 'cx-page');
   page.appendChild(el('h2', 'ts-head', BASIC_GUIDE.title));
   const body = el('div', 'cx-scroll scroll-y cx-doc');
-  for (const s of BASIC_GUIDE.sections) body.appendChild(section(s.head, s.text));
-  const ops = el('div', 'cx-sec');
-  ops.appendChild(el('div', 'cx-sec-head', '操作'));
-  const tbl = el('div', 'cx-ctl');
-  tbl.append(el('span', 'cx-ctl-h', ''), el('span', 'cx-ctl-h', 'PC'), el('span', 'cx-ctl-h', 'スマホ'));
-  for (const [k, pc, sp] of BASIC_GUIDE.controls) tbl.append(el('span', 'cx-ctl-k', k), el('span', null, pc), el('span', null, sp));
-  ops.appendChild(tbl);
-  body.appendChild(ops);
+  for (const s of BASIC_GUIDE.sections) add(body, section(s.head, s.text));
+  // 操作表: すべて空欄の行は出さない（全行が空欄なら見出しごと出さない）
+  const rows = BASIC_GUIDE.controls.filter((r) => r.some((v) => !isBlank(v)));
+  if (rows.length) {
+    const L = CODEX_LABELS;
+    const ops = el('div', 'cx-sec');
+    if (!isBlank(L.guideControls)) ops.appendChild(el('div', 'cx-sec-head', L.guideControls));
+    const tbl = el('div', 'cx-ctl');
+    tbl.append(el('span', 'cx-ctl-h', ''), el('span', 'cx-ctl-h', L.guidePc), el('span', 'cx-ctl-h', L.guideMobile));
+    for (const [k, pc, sp] of rows) tbl.append(el('span', 'cx-ctl-k', k), el('span', null, pc), el('span', null, sp));
+    ops.appendChild(tbl);
+    body.appendChild(ops);
+  }
+  add(body, section('', BASIC_GUIDE.note)); // 末尾の案内文
   page.appendChild(body);
   page.appendChild(navRow([['一覧へ', 'arts'], ['タイトルへ戻る', 'top']]));
   return page;
@@ -263,9 +284,9 @@ export function buildEnemyList() {
   page.appendChild(el('h2', 'ts-head', '怪異之巻'));
   const body = el('div', 'cx-scroll scroll-y');
   for (const cls of ENEMY_CLASSES) {
-    const list = ENEMY_CODEX.filter((e) => e.category === cls);
+    const list = ENEMY_CODEX.filter((e) => e.class === cls);
     if (!list.length) continue;
-    body.appendChild(el('div', 'cx-class', cls));
+    if (!isBlank(CLASS_LABELS[cls])) body.appendChild(el('div', 'cx-class', CLASS_LABELS[cls]));
     const grid = el('div', 'cx-grid');
     for (const e of list) {
       const b = el('button', 'cx-cell');
@@ -288,13 +309,14 @@ export function buildEnemyPage(type) {
   const body = el('div', 'cx-scroll scroll-y cx-doc');
   const top = el('div', 'cx-enemy-top');
   const info = el('div', 'cx-enemy-info');
-  info.append(el('div', 'cx-class-tag', e.category), el('div', 'cx-name', e.name));
+  if (!isBlank(e.category)) info.append(el('div', 'cx-class-tag', e.category));
+  info.append(el('div', 'cx-name', e.name));
   top.append(drawEnemyIcon(type, 128), info);
   body.appendChild(top);
-  body.appendChild(section('特徴', e.feature));
-  body.appendChild(section('主な能力', e.abilities));
-  if (e.ecology) body.appendChild(section('生態', e.ecology));
-  body.appendChild(section('戦いの心得', e.caution));
+  add(body, section('', e.description)); // 本文（見出しなし）
+  // 心得: 見出しは分類ごと。神霊は心得を出さない（意図的な仕様）
+  const key = ENEMY_CAUTION_LABELS[e.class];
+  if (key) add(body, section(CODEX_LABELS[key], e.caution));
   page.appendChild(body);
   page.appendChild(navRow([['一覧へ', 'enemies'], ['タイトルへ戻る', 'top']]));
   return page;

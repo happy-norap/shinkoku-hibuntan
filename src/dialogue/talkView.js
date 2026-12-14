@@ -4,8 +4,8 @@
 // 会話中はこの層が入力を受け取る（クリック・タップで次へ）。方向パッド・法具ボタン（#controls）は覆わない。
 // スマートフォン横画面（setLayoutMode('landscape')）: 層は #frame の中のまま、CSS で画面全体（セーフエリアの内側）に広げ、
 //   立ち絵の位置・大きさは TALK_CONFIG.LANDSCAPE（画面全体に対する割合）で決める。会話の進行・演出の状態には触れない。
-import { TALK_CONFIG } from './talkData.js';
-import { requestImage, whenDecoded, IMAGE_PRIORITY } from '../images.js';
+import { TALK_CONFIG } from './talkData.js?v=0.9.2-beta';
+import { requestImage, whenDecoded, IMAGE_PRIORITY } from '../images.js?v=0.9.2-beta';
 
 export class TalkView {
   /**

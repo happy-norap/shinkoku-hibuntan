@@ -41,7 +41,7 @@
 //   'game_event'        { name }                任意のゲームイベント
 //   'dialogue_completed'{ id }                  別の会話・口上が終わった（連鎖）
 
-import { characterImages } from '../stageConfig.js';
+import { characterImages } from '../stageConfig.js?v=0.9.2-beta';
 
 export const DIALOGUE_CONFIG = {
   // 戦闘中セリフの既定の表示時間（秒）。文字数で決める（各セリフの duration で個別に指定できる）

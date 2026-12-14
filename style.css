@@ -440,7 +440,11 @@ body.title-leaving #title-screen { opacity: 0; pointer-events: none; }
 }
 .cx-text, .cx-list { margin: 0; color: var(--cx-text); font-size: calc(var(--fw, 400px) * 0.036); line-height: 1.65; overflow-wrap: anywhere; }
 .cx-list { padding-left: 1.2em; }
+/* 文章の中の小見出し（行頭「## 」。護符の効果の階級別の説明など） */
+.cx-subhead { margin-top: 0.55em; color: var(--cx-gold); font-size: calc(var(--fw, 400px) * 0.034); line-height: 1.5; letter-spacing: 0.08em; }
+.cx-text + .cx-text, .cx-text + .cx-list, .cx-list + .cx-text, .cx-ops + .cx-text { margin-top: 0.4em; } /* 段落の間（文章の空行） */
 .cx-list li { margin: 0.1em 0; }
+.cx-text, .cx-intro, .cx-list li, .cx-ops-v { white-space: pre-line; } /* 文章の改行をそのまま表示（content/ja/codex.json） */
 .cx-intro { margin: 0.5em 0 0; color: #e4d7f0; font-size: calc(var(--fw, 400px) * 0.036); line-height: 1.7; font-style: normal; text-align: center; }
 .cx-ops, .cx-ctl { display: grid; gap: 0.25em 0.8em; font-size: calc(var(--fw, 400px) * 0.034); line-height: 1.5; color: var(--cx-text); }
 .cx-ops { grid-template-columns: auto 1fr; }

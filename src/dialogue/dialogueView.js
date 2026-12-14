@@ -3,7 +3,7 @@
 // - ストーリー会話: プレイエリアの下部に会話ウィンドウ。クリック・タップで次へ
 // プレイエリア（#frame）の中に置くので、スマートフォンの方向パッド・法具ボタン（#controls）は覆わない。
 
-import { requestImage, IMAGE_PRIORITY } from '../images.js';
+import { requestImage, IMAGE_PRIORITY } from '../images.js?v=0.9.2-beta';
 
 export class DialogueView {
   /**

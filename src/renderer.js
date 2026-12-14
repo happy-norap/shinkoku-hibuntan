@@ -1,8 +1,8 @@
 // 描画担当。ゲームの状態（Game）を読むだけで、状態は変更しない。
-import { CLAIMED } from './territory.js';
-import { createArt } from './art.js';
-import { mulberry32, CURSE_NAMES } from './game.js';
-import { REINFORCE_CONFIG } from './reinforcementConfig.js';
+import { CLAIMED } from './territory.js?v=0.9.2-beta';
+import { createArt } from './art.js?v=0.9.2-beta';
+import { mulberry32, CURSE_NAMES } from './game.js?v=0.9.2-beta';
+import { REINFORCE_CONFIG } from './reinforcementConfig.js?v=0.9.2-beta';
 
 /** 呪詛の状態異常ごとの色（プレイヤーの周りの渦・文字） */
 const CURSE_COLORS = {
@@ -14,12 +14,12 @@ const CURSE_COLORS = {
 };
 /** 操作混乱の向きの記号（プレイヤーの頭上に出す） */
 const CURSE_MARKS = { flipV: '⇅', flipH: '⇄', flipAll: '✣', seal: '封', slow: '鈍' };
-import { angleDiff as angleDiffR, enemyDrawScale } from './enemies.js';
-import { loadImage, preloadImages, imageReady, drawImageFit, IMAGE_PRIORITY } from './images.js';
-import { toadPose, stepToad, stepLeech, leechOutline } from './enemyAnim.js';
-import { ENDING_CONFIG } from './ending/config.js';
-import { SHINSHI } from './stageConfig.js';
-import { drawFoxOnmyoji, drawAngryGoddess } from './charArt.js';
+import { angleDiff as angleDiffR, enemyDrawScale } from './enemies.js?v=0.9.2-beta';
+import { loadImage, preloadImages, imageReady, drawImageFit, IMAGE_PRIORITY } from './images.js?v=0.9.2-beta';
+import { toadPose, stepToad, stepLeech, leechOutline } from './enemyAnim.js?v=0.9.2-beta';
+import { ENDING_CONFIG } from './ending/config.js?v=0.9.2-beta';
+import { SHINSHI } from './stageConfig.js?v=0.9.2-beta';
+import { drawFoxOnmyoji, drawAngryGoddess } from './charArt.js?v=0.9.2-beta';
 
 /** 見た目の倍率を、描画全体（発光・目・揺れを含む）に丸ごと掛ける敵。予告などの表示を持たない敵だけ */
 const WHOLE_SCALE_TYPES = new Set(['wisp', 'fish', 'bug', 'shiki', 'cat']);
@@ -514,7 +514,7 @@ export class Renderer {
           // 神霊の鎮静（通常勝利・圧勝・開発者用）: 背景を正常状態の画像へ切り替える（読み込めなければそのまま）
           if (ev.deity) this.showPacifiedBackground();
           if (ev.deity && ev.victory) {
-            const label = ev.victory === 'overwhelming' ? '圧勝（仮表示）' : '豊雲姫尊の怒りが鎮まった';
+            const label = ev.victory === 'overwhelming' ? '完勝' : '豊雲姫尊の怒りが鎮まった';
             this.texts.push({ text: label, x: this.W / 2, y: this.H / 2, t: 0, life: 2.5 });
           }
           break;

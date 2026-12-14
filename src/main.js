@@ -1,31 +1,31 @@
 // エントリーポイント: ゲーム・ステージ進行・描画・入力・HUD・エンディング・BGM をつなぐ
-import { Game, CURSE_NAMES, CURSE_KINDS } from './game.js';
-import { Renderer } from './renderer.js';
-import { Input } from './input.js';
-import { EndingScene } from './ending/scene.js';
-import { EndingRenderer } from './ending/renderer.js';
-import { ENDING_CONFIG } from './ending/config.js';
-import { BgmPlayer } from './bgm.js';
-import { BGM_TRACKS, BGM_SETTINGS } from './bgmConfig.js';
-import { desiredBgm } from './bgmScene.js';
-import { STAGES } from './stages.js';
-import { Progress, toEndingRescued } from './progress.js';
-import { ENEMY_TYPES, ENEMY_NAMES } from './enemies.js';
-import { OCHI_SCENARIOS, setupOchiScenario, ONMYO_SCENARIOS, setupOnmyoScenario, GODDESS_SCENARIOS, setupGoddessScenario } from './devScenarios.js';
-import { DialogueSystem } from './dialogue/dialogueSystem.js';
-import { DialogueView } from './dialogue/dialogueView.js';
-import { DIALOGUES } from './dialogue/dialogueData.js';
-import { TalkDirector, TalkScene } from './dialogue/talk.js';
-import { TalkView } from './dialogue/talkView.js';
-import { TALK_CHARACTERS, stageTalk } from './dialogue/talkData.js';
-import { simulateTrigger, REASON_LABELS } from './reinforcements.js';
-import { TitleScene, TITLE_STAGE, capRendererEffects } from './title.js';
-import { TITLE_CONFIG } from './titleConfig.js';
-import { ToolUnlockView, buildArtsList, buildGuide, buildToolPage, buildEnemyList, buildEnemyPage } from './codexView.js';
-import { TOOL_CODEX } from './codexData.js';
-import { RELEASE, VERSION, VERSION_LABEL } from './buildInfo.js';
-import { preloadImages, demoteQueuedImages, imageQueueState, IMAGE_PRIORITY } from './images.js';
-import { decideLayoutMode, fitLandscapeField } from './layoutMode.js';
+import { Game, CURSE_NAMES, CURSE_KINDS } from './game.js?v=0.9.2-beta';
+import { Renderer } from './renderer.js?v=0.9.2-beta';
+import { Input } from './input.js?v=0.9.2-beta';
+import { EndingScene } from './ending/scene.js?v=0.9.2-beta';
+import { EndingRenderer } from './ending/renderer.js?v=0.9.2-beta';
+import { ENDING_CONFIG } from './ending/config.js?v=0.9.2-beta';
+import { BgmPlayer } from './bgm.js?v=0.9.2-beta';
+import { BGM_TRACKS, BGM_SETTINGS } from './bgmConfig.js?v=0.9.2-beta';
+import { desiredBgm } from './bgmScene.js?v=0.9.2-beta';
+import { STAGES } from './stages.js?v=0.9.2-beta';
+import { Progress, toEndingRescued } from './progress.js?v=0.9.2-beta';
+import { ENEMY_TYPES, ENEMY_NAMES } from './enemies.js?v=0.9.2-beta';
+import { OCHI_SCENARIOS, setupOchiScenario, ONMYO_SCENARIOS, setupOnmyoScenario, GODDESS_SCENARIOS, setupGoddessScenario } from './devScenarios.js?v=0.9.2-beta';
+import { DialogueSystem } from './dialogue/dialogueSystem.js?v=0.9.2-beta';
+import { DialogueView } from './dialogue/dialogueView.js?v=0.9.2-beta';
+import { DIALOGUES } from './dialogue/dialogueData.js?v=0.9.2-beta';
+import { TalkDirector, TalkScene } from './dialogue/talk.js?v=0.9.2-beta';
+import { TalkView } from './dialogue/talkView.js?v=0.9.2-beta';
+import { TALK_CHARACTERS, stageTalk } from './dialogue/talkData.js?v=0.9.2-beta';
+import { simulateTrigger, REASON_LABELS } from './reinforcements.js?v=0.9.2-beta';
+import { TitleScene, TITLE_STAGE, capRendererEffects } from './title.js?v=0.9.2-beta';
+import { TITLE_CONFIG } from './titleConfig.js?v=0.9.2-beta';
+import { ToolUnlockView, buildArtsList, buildGuide, buildToolPage, buildEnemyList, buildEnemyPage } from './codexView.js?v=0.9.2-beta';
+import { TOOL_CODEX, applyCodexText, CODEX_LOAD } from './codexData.js?v=0.9.2-beta';
+import { RELEASE, VERSION, VERSION_LABEL } from './buildInfo.js?v=0.9.2-beta';
+import { preloadImages, demoteQueuedImages, imageQueueState, IMAGE_PRIORITY } from './images.js?v=0.9.2-beta';
+import { decideLayoutMode, fitLandscapeField } from './layoutMode.js?v=0.9.2-beta';
 
 const STEP = 1 / 60; // ゲーム更新は固定間隔
 const RESCUE_OVERLAY_DELAY = 1.8; // 救出演出を見せてからクリア画面を出す（秒）
@@ -1488,5 +1488,15 @@ window.__title = {
   start: () => titleAction('start'),
   go: (page) => titleAction(page),
 };
+// 図鑑の文章の差し替え（開発者モードだけ。編集ツール tools/content-editor のプレビューが使う）。
+// 文章データを反映し、開いている図鑑のページを同じ位置のまま作り直す。保存はしない（ゲームの進行・記録にも触れない）
+window.__codex = DEV ? {
+  get load() { return CODEX_LOAD; },
+  get page() { return titlePage; },
+  apply(doc) {
+    applyCodexText(doc);
+    if (mode === 'title' && titlePage !== 'top' && titlePage !== 'codex') showTitlePage(titlePage);
+  },
+} : undefined;
 // 法具のアンロック画面の確認用（テスト）
 window.__toolUnlock = { view: toolUnlock, log: toolUnlockLog, preview: DEV ? previewToolUnlock : undefined };

@@ -1,6 +1,6 @@
 // 開発者用: 落ち武者の怨霊の行動を個別に確認するための盤面づくり。
 // DOM 非依存（テストからも同じ盤面を作れる）。Game を作り直した直後に呼ぶ。
-import { CLAIMED, UNCLAIMED, claimedRatio } from './territory.js';
+import { CLAIMED, UNCLAIMED, claimedRatio } from './territory.js?v=0.9.2-beta';
 
 export const OCHI_SCENARIOS = {
   chase: '追跡',

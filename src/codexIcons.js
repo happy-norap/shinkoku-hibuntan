@@ -1,10 +1,10 @@
 // 怪異之巻のアイコン: 既存のゲーム内の描画（Renderer.drawEnemy）をそのまま使って小さな canvas に描く。
 // 新しい画像は作らない。図鑑のための Game・Renderer は本編・タイトルとは別（本編の状態に触れない）。
 // 描くのは図鑑を開いたときに 1 度だけ（毎フレームは描かない = 負荷なし）。
-import { Game } from './game.js';
-import { Renderer } from './renderer.js';
-import { TITLE_STAGE } from './title.js';
-import { enemyDrawScale } from './enemies.js';
+import { Game } from './game.js?v=0.9.2-beta';
+import { Renderer } from './renderer.js?v=0.9.2-beta';
+import { TITLE_STAGE } from './title.js?v=0.9.2-beta';
+import { enemyDrawScale } from './enemies.js?v=0.9.2-beta';
 
 /** 種類ごとの大きさの調整（体の見た目の半径に対する倍率。大きい体・広い光を持つ怪異は小さめに） */
 const ICON_FIT = {

@@ -8,7 +8,7 @@
 //   G toTalk  立ち絵が中央から右の位置へ移動（会話があれば主人公と会話ウインドウが現れる。無ければ立ち絵が消える）
 // 始める前に、穢れた姿・正気に戻った姿・続く会話の立ち絵がすべて揃うのを待つ（LOAD.PURIFY_MAX まで。待つ間は A の手前で何も出さない）
 // 秒は TALK_CONFIG.PURIFY。立ち絵の読み込みが間に合わなければ A・D を最大 LOAD_WAIT_MAX 秒だけ延ばす（空白・ちらつきを出さない）
-import { TALK_CONFIG } from './talkData.js';
+import { TALK_CONFIG } from './talkData.js?v=0.9.2-beta';
 
 export const PURIFY_PHASES = ['linger', 'appear', 'light', 'white', 'fade', 'after', 'toTalk'];
 const DUR_KEY = { linger: 'LINGER', appear: 'APPEAR', light: 'LIGHT', white: 'WHITE', fade: 'FADE', after: 'AFTER', toTalk: 'TO_TALK' };
