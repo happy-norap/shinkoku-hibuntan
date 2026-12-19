@@ -1,0 +1,189 @@
+{
+  "format": "shinkoku-hibuntan/codex-text",
+  "version": 2,
+  "lang": "en",
+  "labels": {
+    "toolEffect": "Effect",
+    "toolTarget": "Target",
+    "toolDuration": "Duration",
+    "toolUses": "Uses",
+    "toolOps": "Controls",
+    "toolPc": "PC",
+    "toolMobile": "Mobile",
+    "toolNotes": "Notes",
+    "guideSubtitle": "Movement · Barriers · Purification · Controls",
+    "guideControls": "Controls",
+    "guidePc": "PC",
+    "guideMobile": "Mobile",
+    "enemyCautionLower": "How to Purify",
+    "enemyCautionMiddle": "How to Deal With It",
+    "enemyCautionUpper": "How to Fight It"
+  },
+  "classes": {
+    "lower": "Lesser Kaii",
+    "middle": "Intermediate Kaii",
+    "upper": "Greater Kaii",
+    "deity": "Divine Spirit"
+  },
+  "enemies": {
+    "wisp": {
+      "name": "Wandering Spirit",
+      "category": "Lesser Kaii",
+      "description": "A soul that has lost its way and drifts on through the Mortal Realm.\nIt bears no ill will toward people; it only wanders aimlessly through the tainted area.\nIts movements are unpredictable, and at times it may hinder a caster raising a barrier.",
+      "caution": "There is little to fear from it.\nSimply keep an eye on its movements as you raise your barrier.\nTake heed, however: it tends to hide within mist."
+    },
+    "fish": {
+      "name": "Phantom Fish",
+      "category": "Lesser Kaii",
+      "description": "A Kaii in the shape of a fish, swimming through a waterless sea of Miasma.\nThese Kaii roam the tainted area in schools, which may merge when they meet.\nThe larger a school grows, the fiercer it becomes: it devours Spectral Beetles, and at times preys even on Shikigami of higher rank.",
+      "caution": "Keep an eye on the size of the school, and these Kaii pose little trouble."
+    },
+    "bug": {
+      "name": "Spectral Beetle",
+      "category": "Lesser Kaii",
+      "description": "A beetle-shaped Kaii that emerges wherever Kegare accumulates.\nIt crawls tirelessly through the tainted area, stopping and changing direction. It never pursues people.\nThese beetles sometimes devour one another, and may fall prey to Phantom Fish or Toads.\nNo matter how many are banished, more will emerge as long as Kegare remains.",
+      "caution": "Aside from their endless emergence, these beetles pose little threat.\nRather than chasing them, purify the ground they inhabit."
+    },
+    "shiki": {
+      "name": "Shiki",
+      "category": "Intermediate Kaii",
+      "description": "Small oni bound to serve through ritual arts.\nThey are not especially fast, yet they circle around barriers and pursue the caster relentlessly.\nAt times they form packs and fall upon the caster.",
+      "caution": "Gauge their distance carefully when raising a barrier.\nLuring them away with a Hitogata is another option."
+    },
+    "cat": {
+      "name": "Shikigami (Black Cat)",
+      "category": "Intermediate Kaii",
+      "description": "A Shikigami that has borrowed the form of a black cat.\nIt wanders as it pleases, stops now and then, and behaves as if nothing in the world concerned it.\nYet the moment it spots the caster, it halts to watch for its chance, then closes the distance in the blink of an eye.\nIt may even grow bored with the chase and lie down.\nThose in the midst of raising a barrier are said to draw its interest all the more.",
+      "caution": "Where play ends and the hunt begins, only the cat knows.\nDo not humor its whims; keep a safe distance."
+    },
+    "leech": {
+      "name": "Shikigami (Leech)",
+      "category": "Intermediate Kaii",
+      "description": "A Shikigami in the shape of a leech, crawling along the border between purified ground and the tainted area.\nWhen it senses the caster's presence, it creeps silently along that border.\nTouching its body does no harm, but if it touches an unfinished barrier, the caster is wounded.",
+      "caution": "When raising a barrier, watch your footing as well.\nTo banish it, purify the border where it lurks."
+    },
+    "toad": {
+      "name": "Shikigami (Toad)",
+      "category": "Intermediate Kaii",
+      "description": "A Shikigami that has borrowed the form of a toad.\nIt keeps a set distance from the caster, watching for a chance while a barrier is being raised. When the moment comes, it takes aim and strikes with its long tongue.\nIt loves to devour Spectral Beetles, but it can in turn be eaten by a great school of Phantom Fish.",
+      "caution": "When its aim appears as a beam of light, retreat beyond the reach of its tongue, or dodge at once."
+    },
+    "ochimusha": {
+      "name": "Fallen Warrior",
+      "category": "Greater Kaii",
+      "description": "The Vengeful Spirit of a fierce warrior, defeated in battle yet still unable to let go of the sword.\nWith heavy steps it bears down on the caster and cuts through unfinished barriers with its blade.\nWhen there is a gap between it and the caster, it lets out a war cry and summons Shiki; when cornered, it sweeps away even purified ground with a single stroke of its sword.\nIf it stops to watch you, it may charge with tremendous force and break through a barrier.\nFleeing into narrow places is no guarantee of safety, for it is said to contract its body and slip through.",
+      "caution": "It cannot be banished with the Purification Circle.\nKeep your distance when it readies its sword.\nSet a trap, lure it in, and seal it with a barrier."
+    },
+    "onmyoji": {
+      "name": "Fallen Onmyōji",
+      "category": "Greater Kaii",
+      "description": "The Vengeful Spirit of an Onmyōji who wields ritual arts even in death, swallowed by hatred.\nIt avoids crossing blades itself; moving into open stretches of tainted ground, it calls forth Shikigami and Lesser Kaii.\nThe curses it unleashes pierce even barriers, slowing the caster's steps, robbing the caster of control over movement, and sealing even the power of ritual tools.\nThe curses themselves cannot take a life. Yet not all dangers come in the form of wounds.",
+      "caution": "The more time it is given, the more troublesome it becomes.\nCut off its retreat early, drive it into a narrow place, and seal it with a barrier."
+    },
+    "goddess": {
+      "name": "Toyokumohime-no-Mikoto",
+      "category": "Divine Spirit",
+      "description": "A revered Divine Spirit who presides over the Sacred Domain.\nNow, held captive by a deep wrath, her divine power manifests as calamity.\nShe calls down lightning from the heavens, opens a gateway to Yomi in the earth, and shrouds the land in the mist of Kakuriyo.\nPaying no heed to barriers raised by mortals, she manifests the Sacred Domain to reclaim purified ground, and at times becomes mist herself to pass over barriers.\nShe cannot be banished with the Purification Circle. Even purified ground offers no sure refuge from those gateways.\nGods, after all, are not for mortals to banish.\nTo appease her wrath—that is the caster's true duty.",
+      "caution": ""
+    }
+  },
+  "tools": {
+    "decoy": {
+      "name": "Hitogata Decoy",
+      "intro": "A stand-in cut from paper in the shape of a person and imbued with the caster's spiritual energy.\n\nOnce the rite is performed, it turns the eyes of the Kaii away from the caster and calls them to itself.",
+      "effect": "Place the Hitogata on purified ground, then use the tool again to trigger it.\n\nFor {{decoyDuration}} seconds after it is triggered, it draws Kaii toward the Hitogata. When the effect ends, the Hitogata vanishes.\n\n- Lesser and Intermediate Kaii (except the Leech): strongly drawn in.\n- Greater Kaii: only weakly drawn, and they do not respond while attacking or chanting.\n- Shikigami (Leech) and Divine Spirits: no effect.",
+      "target": "",
+      "duration": "",
+      "uses": "{{decoyMaxUses}} per stage.\n\nOne use is spent when it is placed. Up to {{decoyMaxPlaced}} can be placed at a time.\n\nUses are restored when a stage starts or is retried.",
+      "pc": "Z key",
+      "mobile": "Tool button “Hitogata”",
+      "opsNote": "Press once to place it, and again to trigger it.",
+      "notes": "- Placing it does nothing by itself.\n- It cannot be placed while you are raising a barrier, or inside the tainted area.\n- It cannot be used while chanting the Purification Circle.",
+      "unlock": "Received by saving the Moth Messenger"
+    },
+    "circle": {
+      "name": "Purification Circle",
+      "intro": "A rite that draws a purifying circle at the caster's feet and expands it through continued chanting.\n\nIt purifies the tainted ground enclosed by the circle, all at once.",
+      "effect": "When you begin chanting on purified ground, a Purification Circle spreads out around you.\n\nThe longer you chant, the wider the circle grows, until it stops at a certain size.\n\nWhen activated, the ground inside the circle is purified, as are all but the largest of the tainted areas separated by it.\n\nIt can banish Lesser and Intermediate Kaii, but it has no effect on Greater Kaii or Divine Spirits.",
+      "target": "",
+      "duration": "",
+      "uses": "{{circleUses}} per stage.\n\nOne use is spent the moment chanting begins. Whether it succeeds or not, each use lowers the caster's movement speed.\n\nUses and movement speed are restored when a stage starts or is retried.",
+      "pc": "Hold the C key to chant, and release to activate.",
+      "mobile": "Hold the “Circle” tool button to chant, and release to activate.",
+      "opsNote": "",
+      "notes": "- You cannot move while chanting.\n- If you stop chanting while the circle is still small, it fizzles. The use is not refunded.\n- If a Greater Kaii or a Divine Spirit touches the edge of the circle, the chant is broken and you are dragged out into the tainted area.\n- It cannot be used while raising a barrier.\n- The Hitogata and the Talisman cannot be used while chanting.",
+      "unlock": "Received by saving the Willow Messenger"
+    },
+    "talisman": {
+      "name": "Talisman",
+      "intro": "The caster holds up a talisman imbued with spiritual power and is clad in a protective barrier.\n\nUntil the charm burns away, it wards off harm from Kaii.",
+      "effect": "Unfolds a protective barrier around the caster.\n\nThe barrier moves with the caster and vanishes after {{talismanDuration}} seconds.\n\nIt affects Kaii and Divine Spirits inside the barrier according to rank.\n\n## Lesser Kaii\nYou take no contact damage ({{talismanWispDuration}} seconds).\n\n## Intermediate Kaii\nKaii move at half speed ({{talismanShikiDuration}} seconds).\n\n## Greater Kaii and Divine Spirits\nKaii and Divine Spirits move slightly slower (for {{talismanOnryoDuration}} seconds after activation).",
+      "target": "",
+      "duration": "",
+      "uses": "{{talismanUses}} per stage.\n\nUses are restored when a stage starts or is retried.",
+      "pc": "X key",
+      "mobile": "Tool button “Talisman”",
+      "opsNote": "",
+      "notes": "- Unfinished barriers are not protected.\n- It cannot block attacks such as the Toad's tongue, swords, curses, lightning, or pitfalls.\n- It cannot be used while chanting the Purification Circle.",
+      "unlock": "Received by saving the Rabbit Messenger"
+    }
+  },
+  "guide": {
+    "title": "Fundamentals",
+    "sections": {
+      "move": {
+        "head": "Movement",
+        "text": "Move with the arrow keys / WASD (the D-pad on mobile).\n\nOn purified ground (safe ground) you can move freely."
+      },
+      "barrier": {
+        "head": "Raising a Barrier",
+        "text": "From safe ground, hold the Space key (the “Barrier” button on mobile) and move into the tainted area (unpurified ground) to begin raising a barrier.\n\nOnce begun, the barrier keeps extending as you move, even if you let go of the barrier button.\n\nThe barrier is complete when you reach safe ground again.\n\nHowever, you cannot step back onto your own unfinished barrier."
+      },
+      "purify": {
+        "head": "How Purification Works",
+        "text": "When a barrier is completed, the largest of the divided tainted areas remains, and all the others are purified.\n\nAny Kaii in the purified places are banished."
+      },
+      "clear": {
+        "head": "Clearing a Stage",
+        "text": "Raise the Purification Rate to {{clearRatio}} or more, or banish every Kaii, to clear the stage.\n\nThe final stage, however, has different clear conditions."
+      },
+      "danger": {
+        "head": "The Danger of an Unfinished Barrier",
+        "text": "While you are raising a barrier, you are wounded if a Kaii touches you or your unfinished barrier.\n\nWhen you are wounded, the unfinished barrier vanishes and you are sent back to where you began raising it.\n\nYour health is {{playerHp}}. When it runs out, you are defeated.\n\nOn safe ground, touching a Kaii does not wound you. Some special attacks, however, can still harm you."
+      }
+    },
+    "controls": {
+      "move": {
+        "label": "Move",
+        "pc": "Arrow keys / WASD",
+        "mobile": "D-pad"
+      },
+      "barrier": {
+        "label": "Raise a barrier",
+        "pc": "Hold Space and move into the tainted area",
+        "mobile": "Hold “Barrier” and move into the tainted area with the D-pad"
+      },
+      "decoy": {
+        "label": "Hitogata",
+        "pc": "Z key",
+        "mobile": "“Hitogata” button"
+      },
+      "talisman": {
+        "label": "Talisman",
+        "pc": "X key",
+        "mobile": "“Talisman” button"
+      },
+      "circle": {
+        "label": "Circle",
+        "pc": "Hold C → release to activate",
+        "mobile": "Hold “Circle” → lift your finger to activate"
+      },
+      "restart": {
+        "label": "Retry",
+        "pc": "R key",
+        "mobile": "↺ button"
+      }
+    },
+    "note": "For details on how each ritual tool works and how to use it, see its entry in the Scroll of Ritual Arts."
+  }
+}

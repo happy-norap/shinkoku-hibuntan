@@ -4,44 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#07040a">
-<title>神哭秘聞譚</title>
-<!-- SNS で共有したときの表示（OGP / X カード）。画像はキービジュアル（assets/images/promotion/key_visual.png）を JPEG にしたもの。
+<title>神哭秘聞譚 / Shinkoku Hibuntan</title><!-- 検索結果・JavaScript が動く前の題（公開情報の推奨案 A、2026-12-20 制作者承認）。ゲームが動くと src/main.js が言語ごとの題に書き換える -->
+<meta name="description" content="穢れに侵された神域を、陰陽師となって浄化せよ。和風ダークファンタジー陣取りアクション。A Japanese dark-fantasy territory-capture action game: as an Onmyōji, purify a sacred realm overrun by defilement. 日本語 / English・PC / スマートフォン対応">
+<!-- SNS で共有したときの表示（OGP / X カード）。日本語と英語を 1 組に並べる（クローラーは JavaScript を動かさないので言語ごとに切り替えない。2026-12-20、推奨案 A）。画像はキービジュアル（assets/images/promotion/key_visual.png）を JPEG にしたもの。
      ゲームの画面では読み込まない（クローラーが og:image / twitter:image の URL を読むだけ） -->
-<meta property="og:title" content="神哭秘聞譚（しんこくひぶんたん）">
-<meta property="og:description" content="穢れに侵された神域を、陰陽師となって浄化せよ。和風ダークファンタジー陣取りアクション。PC・スマートフォン対応。">
+<meta property="og:title" content="神哭秘聞譚 / Shinkoku Hibuntan">
+<meta property="og:description" content="穢れに侵された神域を、陰陽師となって浄化せよ。和風ダークファンタジー陣取りアクション。／ A Japanese dark-fantasy action game: purify a defiled sacred realm as an Onmyōji. 日本語・English／PC・スマホ対応">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://happy-norap.github.io/shinkoku-hibuntan/">
 <meta property="og:image" content="https://happy-norap.github.io/shinkoku-hibuntan/assets/images/promotion/key_visual_ogp.jpg">
 <meta property="og:image:width" content="1669">
 <meta property="og:image:height" content="937">
 <meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="神哭秘聞譚（しんこくひぶんたん）">
-<meta name="twitter:description" content="穢れに侵された神域を、陰陽師となって浄化せよ。和風ダークファンタジー陣取りアクション。PC・スマートフォン対応。">
+<meta name="twitter:title" content="神哭秘聞譚 / Shinkoku Hibuntan">
+<meta name="twitter:description" content="穢れに侵された神域を、陰陽師となって浄化せよ。和風ダークファンタジー陣取りアクション。／ A Japanese dark-fantasy action game: purify a defiled sacred realm as an Onmyōji. 日本語・English／PC・スマホ対応">
 <meta name="twitter:image" content="https://happy-norap.github.io/shinkoku-hibuntan/assets/images/promotion/key_visual_ogp.jpg">
 <link rel="icon" href="data:,"><!-- アイコンは無し（ブラウザが favicon.ico を探して 404 を出さないように） -->
-<link rel="stylesheet" href="style.css?v=0.9.2-beta">
+<link rel="stylesheet" href="style.css?v=0.10.0-beta">
 </head>
 <body>
 <div id="app">
   <header id="hud">
-    <div class="title">神哭秘聞譚</div>
+    <div class="title" data-i18n="game.title">神哭秘聞譚</div>
     <div class="stats">
-      <div class="stat">浄化率 <b id="hud-ratio">0.0%</b><small id="hud-goal">/80%</small></div>
-      <div class="stat">HP <b id="hud-hp" class="hp">●●●</b></div>
-      <div class="stat">怪異 <b id="hud-enemies">0</b></div>
-      <div class="stat decoy">ヒトガタ <b id="hud-decoy">3</b></div>
-      <div class="stat talisman">護符 <b id="hud-talisman">—</b></div>
-      <div class="stat circle">円陣 <b id="hud-circle">—</b></div>
-      <div class="stat speed">速度 <b id="hud-speed">100%</b></div>
+      <div class="stat"><span data-i18n="hud.ratio">浄化率</span> <b id="hud-ratio">0.0%</b><small id="hud-goal">/80%</small></div>
+      <div class="stat"><span data-i18n="hud.hp">HP</span> <b id="hud-hp" class="hp">●●●</b></div>
+      <div class="stat"><span data-i18n="hud.enemies">怪異</span> <b id="hud-enemies">0</b></div>
+      <div class="stat decoy"><span data-i18n="hud.decoy">ヒトガタ</span> <b id="hud-decoy">3</b></div>
+      <div class="stat talisman"><span data-i18n="hud.talisman">護符</span> <b id="hud-talisman">—</b></div>
+      <div class="stat circle"><span data-i18n="hud.circle">円陣</span> <b id="hud-circle">—</b></div>
+      <div class="stat speed"><span data-i18n="hud.speed">速度</span> <b id="hud-speed">100%</b></div>
     </div>
     <button id="btn-dev-ending" type="button" tabindex="-1" hidden title="開発者用: エンディングを確認（Shift+E）">終</button>
     <button id="btn-bgm" type="button" tabindex="-1" aria-label="BGM オン（タップでオフ）">♪</button>
-    <button id="btn-restart" type="button" tabindex="-1" aria-label="リスタート">↺</button>
+    <button id="btn-restart" type="button" tabindex="-1" data-i18n-label="button.restartLabel" aria-label="リスタート">↺</button>
   </header>
 
   <div id="stagebar">
-    <span id="stage-no">STAGE 1</span><span id="stage-name"></span><span id="stage-rescued" title="救出した神使"></span><span id="stage-tools" title="使用できる法具"></span><span id="stage-speed" title="移動速度"></span><span id="stage-curse" title="呪詛の状態異常" hidden></span>
+    <span id="stage-no">STAGE 1</span><span id="stage-name"></span><span id="stage-rescued" data-i18n-title="stage.rescuedTitle" title="救出した神使"></span><span id="stage-tools" data-i18n-title="stage.toolsTitle" title="使用できる法具"></span><span id="stage-speed" data-i18n-title="stage.speedTitle" title="移動速度"></span><span id="stage-curse" data-i18n-title="stage.curseTitle" title="呪詛の状態異常" hidden></span>
   </div>
   <div id="devbar" hidden>
     <span>DEV</span>
@@ -81,7 +83,7 @@
   <main id="stage">
     <div id="frame">
       <canvas id="game"></canvas>
-      <!-- タイトル画面（文言は src/titleConfig.js から入れる）。背景は #game（タイトル画面の生態系）を暗くして見せる -->
+      <!-- タイトル画面（文言は src/titleConfig.js（content/<言語>/ui.json）から入れる）。背景は #game（タイトル画面の生態系）を暗くして見せる -->
       <div id="title-screen" hidden>
         <div class="ts-page" data-page="top">
           <h1 class="ts-title"></h1>
@@ -90,7 +92,9 @@
             <button type="button" data-act="start" data-text="MENU.START"></button>
             <button type="button" data-act="codex" data-text="MENU.CODEX"></button>
           </div>
-          <!-- バージョン表記（src/buildInfo.js の VERSION_LABEL）。タイトル画面の下部に控えめに -->
+          <!-- 言語の選択（選べる言語が 2 つ以上のときだけ main.js が中身を作る） -->
+          <div class="ts-lang" role="group" hidden></div>
+          <!-- バージョン表記（src/buildInfo.js の VERSION）。タイトル画面の下部に控えめに -->
           <div class="ts-version"></div>
         </div>
         <div class="ts-page" data-page="codex" hidden>
@@ -98,39 +102,40 @@
           <div class="ts-menu">
             <button type="button" data-act="enemies" data-text="CODEX.ENEMIES"></button>
             <button type="button" data-act="arts" data-text="CODEX.ARTS"></button>
+            <button type="button" data-act="ibun" data-text="CODEX.IBUN"></button>
             <button type="button" data-act="top" data-text="CODEX.BACK_TITLE"></button>
           </div>
         </div>
-        <!-- 怪異之巻・法術之巻の一覧と本文（src/codexView.js が中身を作る） -->
+        <!-- 怪異之巻・法術之巻の一覧と本文（src/codexView.js）・異聞之巻（src/ibunView.js）が中身を作る -->
         <div class="ts-page ts-codex" data-page="book" hidden></div>
       </div>
       <div id="overlay" hidden>
         <div class="ov-title"></div>
         <div class="ov-sub"></div>
-        <button id="ov-restart" type="button" tabindex="-1">もう一度（R）</button>
+        <button id="ov-restart" type="button" tabindex="-1" data-i18n="result.retry">もう一度（R）</button>
       </div>
     </div>
   </main>
 
-  <div id="hint">移動: 矢印 / WASD　結界: Space を押しながら霊障へ　Z: ヒトガタ設置 / 起動　X: 護符　C(長押し): 円陣　R: やり直し　Enter: 次のステージへ</div>
+  <div id="hint" data-i18n="hud.hint">移動: 矢印 / WASD　結界: Space を押しながら霊障へ　Z: ヒトガタ設置 / 起動　X: 護符　C(長押し): 円陣　R: やり直し　Enter: 次のステージへ</div>
 
   <footer id="controls">
     <div id="tool-buttons">
-      <button id="btn-decoy" type="button" tabindex="-1" data-state="ready"><span class="label">ヒトガタ設置</span></button>
-      <button id="btn-talisman" type="button" tabindex="-1" data-state="locked"><span class="label">護符未解放</span></button>
-      <button id="btn-circle" type="button" tabindex="-1" data-state="locked"><span class="label">円陣未解放</span></button>
+      <button id="btn-decoy" type="button" tabindex="-1" data-state="ready"><span class="label" data-i18n="button.decoy.ready">ヒトガタ設置</span></button>
+      <button id="btn-talisman" type="button" tabindex="-1" data-state="locked"><span class="label" data-i18n="button.talisman.locked">護符未解放</span></button>
+      <button id="btn-circle" type="button" tabindex="-1" data-state="locked"><span class="label" data-i18n="button.circle.locked">円陣未解放</span></button>
     </div>
     <div id="pad-row">
-      <div id="dpad" aria-label="方向パッド">
+      <div id="dpad" data-i18n-label="button.dpadLabel" aria-label="方向パッド">
         <div class="dp up">▲</div>
         <div class="dp left">◀</div>
         <div class="dp right">▶</div>
         <div class="dp down">▼</div>
       </div>
-      <button id="btn-barrier" type="button" tabindex="-1">結界</button>
+      <button id="btn-barrier" type="button" tabindex="-1" data-i18n="button.barrier">結界</button>
     </div>
   </footer>
 </div>
-<script type="module" src="src/main.js?v=0.9.2-beta"></script>
+<script type="module" src="src/main.js?v=0.10.0-beta"></script>
 </body>
 </html>

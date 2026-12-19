@@ -1,6 +1,6 @@
 // 未浄化領域の読み取り専用の補助計算（陰陽師の移動先選びに使う）。DOM 非依存。
 // 盤面は読むだけで、浄化の判定や結果には一切関わらない。
-import { CLAIMED } from './territory.js?v=0.9.2-beta';
+import { CLAIMED } from './territory.js?v=0.10.0-beta';
 
 const N8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 

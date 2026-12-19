@@ -41,7 +41,8 @@
 //   'game_event'        { name }                任意のゲームイベント
 //   'dialogue_completed'{ id }                  別の会話・口上が終わった（連鎖）
 
-import { characterImages } from '../stageConfig.js?v=0.9.2-beta';
+import { characterImages } from '../stageConfig.js?v=0.10.0-beta';
+import { tr } from '../i18n.js?v=0.10.0-beta'; // 本編のセリフは content/<言語>/battle.json（開発者用のテストの会話はここに直接書く）
 
 export const DIALOGUE_CONFIG = {
   // 戦闘中セリフの既定の表示時間（秒）。文字数で決める（各セリフの duration で個別に指定できる）
@@ -67,8 +68,8 @@ export const PRIORITY = {
 /** 話者。portrait は既定の立ち絵 ID、side はカットインの既定の位置 */
 export const SPEAKERS = {
   player: { name: 'プレイヤー', portrait: 'player', side: 'left' },
-  rabbit: { name: '兎の神使', portrait: 'rabbit', side: 'right' },
-  goddess: { name: '豊雲姫尊', portrait: 'goddess', side: 'right' }, // 神霊の正式名称（2026-11-27）
+  rabbit: { name: tr('name.rabbit'), portrait: 'rabbit', side: 'right' },
+  goddess: { name: tr('name.goddess'), portrait: 'goddess', side: 'right' }, // 神霊の正式名称（2026-11-27）
   test_shinshi: { name: '神使（テスト）', portrait: 'test_shinshi', side: 'right' },
   system: { name: '', portrait: null, side: 'left' },
 };
@@ -133,9 +134,9 @@ export const DIALOGUES = [
     trigger: { type: 'enemy_skill', enemyType: 'goddess', skill: 'thunder' },
     pick: 'random',
     variants: [
-      [{ speaker: 'goddess', text: '古より天罰はイカズチと決まっておる…天文密奏・落雷' }],
-      [{ speaker: 'goddess', text: '天文密奏・落雷…妾は稲光が好きなんじゃ' }],
-      [{ speaker: 'goddess', text: '汚らわしき人の子を滅する法…天文密奏・落雷' }],
+      [{ speaker: 'goddess', text: tr('line.goddess_thunder.1') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_thunder.2') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_thunder.3') }],
     ],
   },
   {
@@ -149,10 +150,10 @@ export const DIALOGUES = [
     trigger: { type: 'enemy_skill', enemyType: 'goddess', skill: 'pitfall' },
     pick: 'random',
     variants: [
-      [{ speaker: 'goddess', text: '生身で冥土に堕ちることを栄誉に思うが良い、冥府送還・黄泉平坂' }],
-      [{ speaker: 'goddess', text: '黄泉津大神によろしく伝えておいておくれ…冥府送還・黄泉平坂' }],
-      [{ speaker: 'goddess', text: '黄泉軍と遊んでおいで、冥府送還・黄泉平坂' }],
-      [{ speaker: 'goddess', text: 'お主なら獄卒の頭領になれようぞ、冥府送還・黄泉平坂' }],
+      [{ speaker: 'goddess', text: tr('line.goddess_pitfall.1') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_pitfall.2') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_pitfall.3') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_pitfall.4') }],
     ],
   },
   {
@@ -166,10 +167,10 @@ export const DIALOGUES = [
     trigger: { type: 'enemy_skill', enemyType: 'goddess', skill: 'mist' },
     pick: 'random',
     variants: [
-      [{ speaker: 'goddess', text: '詮無き人の子には見通せまい…招来・幽世狭霧' }],
-      [{ speaker: 'goddess', text: '妾の庭じゃ、迷うてゆくが良い…招来・幽世狭霧' }],
-      [{ speaker: 'goddess', text: '人の目など当てにはならぬぞ…招来・幽世狭霧' }],
-      [{ speaker: 'goddess', text: '妾が姿を隠せば、神々とて見つけられぬぞ…招来・幽世狭霧' }],
+      [{ speaker: 'goddess', text: tr('line.goddess_mist.1') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_mist.2') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_mist.3') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_mist.4') }],
     ],
   },
   // 領域保全: 連続発動の回数（deityBattle の preserveStack.count。半径 25% 拡大と同じカウンター）で口上が変わる。
@@ -185,10 +186,10 @@ export const DIALOGUES = [
     trigger: { type: 'enemy_skill', enemyType: 'goddess', skill: 'territory_preservation' },
     pick: 'count',
     variants: [
-      [{ speaker: 'goddess', text: '人の子ごときが…神域顕現' }],
-      [{ speaker: 'goddess', text: '無駄じゃ' }],
-      [{ speaker: 'goddess', text: 'あまり怒らせてくれるな！' }],
-      [{ speaker: 'goddess', text: 'しつこいっ！' }],
+      [{ speaker: 'goddess', text: tr('line.goddess_preserve.1') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_preserve.2') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_preserve.3') }],
+      [{ speaker: 'goddess', text: tr('line.goddess_preserve.4') }],
     ],
   },
   // 神霊の登場: 口上の間は神霊の AI を止める（プレイヤーは動ける・結界も引ける）。
@@ -201,7 +202,7 @@ export const DIALOGUES = [
     pauseEnemies: ['goddess'],
     onComplete: 'goddess_ai_start',
     trigger: { type: 'game_event', name: 'goddess_appear' },
-    lines: [{ speaker: 'goddess', text: '我が神域にて、これ以上の狼藉は許さぬ', duration: 3 }],
+    lines: [{ speaker: 'goddess', text: tr('line.goddess_appear.1'), duration: 3 }],
   },
   // ---------------------------------------------------------------- テスト C: 神霊の技の口上（開発者用の再生のみ）
   // 本編では上の goddess_* が技の発動で流れる。こちらは会話の確認メニューから手動で再生するだけ（発動条件なし）

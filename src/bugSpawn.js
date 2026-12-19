@@ -13,9 +13,9 @@
 //   出現演出（EFFECT_TIME 秒）の間だけ動かず、当たり判定・捕食・共食いの対象にならない（Bug.spawnTime）。
 // - 戦闘前の会話などで止めるときは game.bugSpawnHold = true（その間は時間が進まない）。
 // - 乱数は専用（ゲーム共通の乱数の並びを変えない）。
-import { getCell, UNCLAIMED } from './territory.js?v=0.9.2-beta';
-import { REINFORCE_CONFIG } from './reinforcementConfig.js?v=0.9.2-beta';
-import { fitsAt, createEnemy } from './enemies.js?v=0.9.2-beta';
+import { getCell, UNCLAIMED } from './territory.js?v=0.10.0-beta';
+import { REINFORCE_CONFIG } from './reinforcementConfig.js?v=0.10.0-beta';
+import { fitsAt, createEnemy } from './enemies.js?v=0.10.0-beta';
 
 function rngFrom(seed) {
   let a = seed >>> 0;

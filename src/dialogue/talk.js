@@ -6,8 +6,8 @@
 //               会話の前に浄化演出（purify.js: 穢れた姿 → 白い光 → 正気に戻った姿）を挟む（startPost）
 //   戦闘前の会話はステージタイトルが消え終わるまで 'waiting'（何も表示しない。ゲームは会話中と同じ保持状態）
 //     'preview' 開発者の確認: ゲームを止めて表示だけ（記録・フラグには触れない）
-import { TALK_CONFIG, TALK_CHARACTERS, STAGE_TALKS, stageTalk } from './talkData.js?v=0.9.2-beta';
-import { PurifyFx } from './purify.js?v=0.9.2-beta';
+import { TALK_CONFIG, TALK_CHARACTERS, STAGE_TALKS, stageTalk } from './talkData.js?v=0.10.0-beta';
+import { PurifyFx } from './purify.js?v=0.10.0-beta';
 
 export class TalkScene {
   /**
@@ -199,6 +199,7 @@ export class TalkScene {
       fade: this.fade,
       name: l.name ?? c.name ?? '',
       text: l.text,
+      key: l.key || null, // 文章 ID（用語リンク用。無いセリフもある）
       index: this.index,
       total: this.lines.length,
       last: this.index + 1 >= this.lines.length,

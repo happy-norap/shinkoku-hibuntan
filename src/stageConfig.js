@@ -7,6 +7,8 @@
 //     normal.webp   : 浄化・救出後の正常状態（救出演出・救出後の立ち絵・エンディング）
 //   画像が読み込めなければ、これまでの仮の表示に戻る。
 
+import { tr } from './i18n.js?v=0.10.0-beta'; // 名称は content/<言語>/ui.json
+
 /** 全ステージ共通の既定値（各ステージで上書きできる） */
 export const STAGE_DEFAULTS = {
   // 敵の種類と数（type は src/enemies.js の ENEMY_TYPES の名前）
@@ -28,9 +30,9 @@ export const STAGE_DEFAULTS = {
  * implemented: 効果が実装済みか。
  */
 export const TOOLS = {
-  decoy:    { name: '身代わりのヒトガタ', short: 'ヒトガタ', implemented: true },
-  circle:   { name: '円陣', short: '円陣', implemented: true },
-  talisman: { name: '護符', short: '護符', implemented: true },
+  decoy:    { name: tr('tool.decoy'), short: tr('tool.decoy.short'), implemented: true },
+  circle:   { name: tr('tool.circle'), short: tr('tool.circle.short'), implemented: true },
+  talisman: { name: tr('tool.talisman'), short: tr('tool.talisman.short'), implemented: true },
 };
 
 /** キャラクター画像のパス（index.html からの相対パス） */
@@ -55,11 +57,11 @@ const shinshiStageImages = (id) => {
  * endingImage: エンディングで表示する画像のパス（null なら仮の描画）
  */
 export const SHINSHI = {
-  moth:   { name: '蛾の神使', motif: '蛾', reward: 'decoy',    endingImage: characterImages('moth').normal,   stage: shinshiStageImages('moth') },
-  willow: { name: '柳の神使', motif: '柳', reward: 'circle',   endingImage: characterImages('willow').normal, stage: shinshiStageImages('willow') },
-  rabbit: { name: '兎の神使', motif: '兎', reward: 'talisman', endingImage: characterImages('rabbit').normal, stage: shinshiStageImages('rabbit') },
-  snake:  { name: '蛇の神使', motif: '蛇', reward: null,       endingImage: characterImages('snake').normal,  stage: shinshiStageImages('snake') }, // 報酬未定
-  turtle: { name: '亀の神使', motif: '亀', reward: null,       endingImage: characterImages('turtle').normal, stage: shinshiStageImages('turtle') }, // 報酬未定
+  moth:   { name: tr('name.moth'), motif: tr('motif.moth'), reward: 'decoy',    endingImage: characterImages('moth').normal,   stage: shinshiStageImages('moth') },
+  willow: { name: tr('name.willow'), motif: tr('motif.willow'), reward: 'circle',   endingImage: characterImages('willow').normal, stage: shinshiStageImages('willow') },
+  rabbit: { name: tr('name.rabbit'), motif: tr('motif.rabbit'), reward: 'talisman', endingImage: characterImages('rabbit').normal, stage: shinshiStageImages('rabbit') },
+  snake:  { name: tr('name.snake'), motif: tr('motif.snake'), reward: null,       endingImage: characterImages('snake').normal,  stage: shinshiStageImages('snake') }, // 報酬未定
+  turtle: { name: tr('name.turtle'), motif: tr('motif.turtle'), reward: null,       endingImage: characterImages('turtle').normal, stage: shinshiStageImages('turtle') }, // 報酬未定
 };
 
 /**
@@ -80,10 +82,10 @@ export const MAIN_STAGE_BGM = ['battle_01', 'battle_01', 'battle_01', 'battle_02
  * 登場前は落ち武者・陰陽師と戦い、両方の討伐か浄化率 50% の早い方で神霊が登場する（src/deityBattle.js・CONFIG.DEITY_BATTLE）。
  */
 export const FINAL_STAGE = {
-  name: '豊雲姫尊',   // 神霊の正式名称（とよくもひめのみこと。2026-11-27）。敵の分類名は「神霊」のまま（ENEMY_NAMES）
-  motif: '女神',
+  name: tr('name.goddess'),   // 豊雲姫尊 = 神霊の正式名称（とよくもひめのみこと。2026-11-27）。敵の分類名は「神霊」のまま（ENEMY_NAMES）
+  motif: tr('motif.goddess'),
   enemies: [{ type: 'ochimusha', count: 1 }, { type: 'onmyoji', count: 1 }], // 神霊の登場前の配置
-  boss: { id: 'goddess', name: '豊雲姫尊', implemented: true },
+  boss: { id: 'goddess', name: tr('name.goddess'), implemented: true },
   clear: { type: 'pacifyDeity' },
   background: characterImages('goddess').corrupted,       // 鎮静前の背景（霊障状態）
   pacifiedBackground: characterImages('goddess').normal,  // 鎮静（通常勝利・圧勝）後の背景（正常状態）

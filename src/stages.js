@@ -1,6 +1,6 @@
 // ステージ設定データから、実際に使うステージ一覧を組み立てる。DOM 非依存（テスト対象）。
-import * as STAGE_DATA from './stageConfig.js?v=0.9.2-beta';
-import { STAGE_ENEMY_PLANS } from './reinforcementConfig.js?v=0.9.2-beta';
+import * as STAGE_DATA from './stageConfig.js?v=0.10.0-beta';
+import { STAGE_ENEMY_PLANS } from './reinforcementConfig.js?v=0.10.0-beta';
 
 const DEFAULT_DATA = { ...STAGE_DATA, STAGE_ENEMY_PLANS };
 

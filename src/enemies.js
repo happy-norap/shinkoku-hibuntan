@@ -15,9 +15,9 @@
 //   - 壁に当たったときの反応を変えたいときは onBlocked(axis) を上書きする（既定は跳ね返り）
 //   - 群れなど複数体で動く敵は、静的メソッド spawnGroup(game, count) を持たせると Game が群れ単位で出現させる
 //   中級・上級の敵や神霊も同じ形で追加できる（プレイヤーを追う敵は think の中で game.player を見る）。
-import { isBoundaryCell, boundaryNeighbors, nearestBoundaryCell } from './boundary.js?v=0.9.2-beta';
-import { getCell, TRAIL, CLAIMED, UNCLAIMED } from './territory.js?v=0.9.2-beta';
-import { analyzeRegions, travelField, distanceFrom } from './regionMap.js?v=0.9.2-beta';
+import { isBoundaryCell, boundaryNeighbors, nearestBoundaryCell } from './boundary.js?v=0.10.0-beta';
+import { getCell, TRAIL, CLAIMED, UNCLAIMED } from './territory.js?v=0.10.0-beta';
+import { analyzeRegions, travelField, distanceFrom } from './regionMap.js?v=0.10.0-beta';
 
 /** 敵の見た目の大きさの倍率（CONFIG.ENEMY_DRAW_SCALE。描画だけ。未設定なら 1） */
 export function enemyDrawScale(cfg, type) {

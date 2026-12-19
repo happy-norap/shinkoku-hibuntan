@@ -368,6 +368,13 @@ body.title-leaving #title-screen { opacity: 0; pointer-events: none; }
   cursor: pointer;
   transition: background 0.2s, border-color 0.2s;
 }
+/* 言語の選択（選べる言語が 2 つ以上のときだけ出る） */
+#title-screen .ts-lang { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 18px; }
+#title-screen .ts-lang[hidden] { display: none; }
+#title-screen .ts-lang button { padding: 6px 10px; font-size: 13px; letter-spacing: 0.04em; }
+#title-screen .ts-lang button[aria-pressed="true"] { border-color: rgba(246, 239, 220, 0.75); }
+/* 文章データを読めなかったときの案内（ゲームは止めない） */
+#text-error { position: fixed; top: 0; left: 0; right: 0; z-index: 99; padding: 8px 12px; font-size: 13px; text-align: center; color: #fff; background: rgba(120, 20, 30, 0.92); pointer-events: none; }
 #title-screen button:hover,
 #title-screen button:focus-visible {
   outline: none;
@@ -862,6 +869,8 @@ body.ui-landscape #title-screen .ts-page[data-page="top"]:not([hidden]) {
 body.ui-landscape #title-screen .ts-title { grid-area: title; align-self: end; font-size: var(--ls-title-size); white-space: nowrap; }
 body.ui-landscape #title-screen .ts-kana { grid-area: kana; align-self: start; font-size: clamp(11px, 3.6vh, 15px); }
 body.ui-landscape #title-screen .ts-page[data-page="top"] .ts-menu { grid-area: menu; align-self: center; margin-top: 0; min-width: var(--ls-title-menu-w); }
+body.ui-landscape #title-screen .ts-page[data-page="top"]:not([hidden]):has(.ts-lang:not([hidden])) { grid-template-rows: auto auto auto; grid-template-areas: "title menu" "kana menu" "lang lang"; }
+body.ui-landscape #title-screen .ts-lang { grid-area: lang; margin-top: 8px; }
 body.ui-landscape #title-screen .ts-menu { margin-top: 10px; gap: 10px; min-width: var(--ls-title-menu-w); }
 body.ui-landscape #title-screen button { padding: 10px 20px; font-size: clamp(14px, 4.6vh, 18px); }
 body.ui-landscape #title-screen .ts-head { font-size: clamp(20px, 7.5vh, 30px); }
@@ -946,6 +955,9 @@ body.ui-landscape .tu-root .cx-tool > .cx-figure {
 .dlg-cut[data-side="right"] { left: auto; right: 6px; flex-direction: row-reverse; text-align: right; padding: 5px 5px 5px 8px; }
 .dlg-cut[data-mode="event"] { border-color: rgba(255, 120, 140, 0.6); background: rgba(30, 4, 14, 0.7); }
 .dlg-cut.show { opacity: 1; transform: none; }
+/* 豊雲姫尊の口上: 主人公に重なるときは下端に出す（src/dialogue/dialogueView.js の placeCut。2026-12-20） */
+.dlg-cut[data-place="bottom"] { top: auto; bottom: 6px; transform: translateY(6px); }
+.dlg-cut[data-place="bottom"].show { transform: none; }
 .dlg-cut.show.fading { opacity: 0; }
 .dlg-cut .dlg-portrait { width: 34px; height: 34px; font-size: 18px; }
 .dlg-cut .dlg-text { font-size: 12px; }
@@ -1040,3 +1052,234 @@ body.ui-landscape .tu-root .cx-tool > .cx-figure {
 
 #dev-dlg-state { font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 #dev-reinf-state { font-size: 10px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* 英語の試作（2026-12-15、Phase 2C）: 英語の見出しは日本語より横に長いので、スマホ縦画面の上の帯の間隔だけを詰める（日本語は変えない） */
+@media (max-width: 420px) {
+  html:lang(en) #hud .stats { gap: 4px; }
+}
+/* 英語の試作: 結果の大見出し（クリア・ゲームオーバー）は日本語の 5〜6 文字に合わせた大きさなので、英語では字間と大きさを詰める */
+html:lang(en) #overlay:not(.rescue) .ov-title { font-size: clamp(24px, 6vw, 40px); letter-spacing: 0.06em; text-align: center; }
+html:lang(en) body.ui-landscape #overlay:not(.rescue) .ov-title { font-size: clamp(16px, calc(var(--fw, 400px) * 0.075), 40px); }
+html:lang(en) #overlay.rescue .ov-title { letter-spacing: 0.08em; }
+
+/* ---- 狭い画面の上の帯（2026-12-15、Phase 2C の最終調整。日本語・英語とも） ----
+   幅 375 以下では題字・数値・BGM・やり直しのボタンが 1 行に収まらず、右端のやり直しボタンが切れていた。
+   2 行にはせず（戦闘画面を狭くしない）、余白・題字・ボタンの大きさだけを詰める */
+@media (max-width: 380px) {
+  #hud { gap: 4px; padding-left: 8px; padding-right: 8px; }
+  #hud .title { font-size: 13px; letter-spacing: 0.02em; }
+  #hud .stats { gap: 5px; }
+  #btn-bgm, #btn-restart { width: 30px; height: 30px; font-size: 14px; }
+}
+@media (max-width: 340px) {
+  #hud { gap: 3px; padding-left: 5px; padding-right: 5px; }
+  #hud .title { font-size: 11px; letter-spacing: 0; }
+  #hud .stats { gap: 3px; font-size: 9px; }
+  #hud .stat b { font-size: 11px; }
+  #btn-bgm, #btn-restart { width: 28px; height: 28px; font-size: 13px; }
+}
+
+/* ---- 英語版の書体（2026-12-15、Phase 2C の最終調整） ----
+   Cinzel（見出し・演出）と Noto Serif（会話・図鑑・一般の文章）。どちらも SIL Open Font License 1.1。
+   ファイル・著作権表示・ライセンス文は assets/fonts/ の各フォルダ（FONTINFO.txt・OFL.txt）。
+   英語のときだけ使う（日本語の書体は変えない）。文字の範囲ごとのファイルで、使う文字のファイルだけが読み込まれる。
+   未翻訳の日本語や、書体に無い記号（→ ↺ ▼ など）は、後ろに並べた日本語の明朝体で表示される */
+@font-face {
+  font-family: 'Cinzel'; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url('assets/fonts/cinzel/Cinzel-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Cinzel'; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url('assets/fonts/cinzel/Cinzel-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Noto Serif'; font-style: normal; font-weight: 100 900; font-stretch: 100%; font-display: swap;
+  src: url('assets/fonts/noto-serif/NotoSerif-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Noto Serif'; font-style: normal; font-weight: 100 900; font-stretch: 100%; font-display: swap;
+  src: url('assets/fonts/noto-serif/NotoSerif-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* 一般の文章（明朝体を使っている所はすべて。system-ui を使っている小さな表示は日本語と同じく system-ui のまま） */
+html:lang(en), html:lang(en) body {
+  font-family: 'Noto Serif', "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
+}
+/* 見出し・演出（タイトルの読み・ページの見出し・結果の大見出し・法力解放・名前・名札・ステージ名） */
+html:lang(en) #title-screen .ts-kana,
+html:lang(en) .ts-head,
+html:lang(en) #overlay .ov-title,
+html:lang(en) .tu-head,
+html:lang(en) .cx-name,
+html:lang(en) .talk-name,
+html:lang(en) .dlg-name,
+html:lang(en) #stage-name {
+  font-family: 'Cinzel', 'Noto Serif', "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", serif;
+}
+/* 英語の法具ボタン: 狭い画面で文字が省略されないよう、収まらないときは 2 行に折り返す（ボタンの高さは変えない） */
+html:lang(en) #btn-decoy, html:lang(en) #btn-talisman, html:lang(en) #btn-circle {
+  white-space: normal; line-height: 1.1; overflow-wrap: normal; padding: 0 4px;
+}
+/* 英語の異聞之巻の一覧（2026-12-19）: 名前と読みが 1 行に収まらないときは、名前を詰めずに読みを次の行の右へ送る（日本語の表示は変えない） */
+html:lang(en) #title-screen .ib-page .cx-item { flex-wrap: wrap; row-gap: 0.15em; }
+html:lang(en) #title-screen .ib-page .cx-item-sub { margin-left: auto; white-space: nowrap; }
+/* 英語の図鑑の見出し・スマートフォン横画面の左の一覧（2026-12-19）: 英語の題（Scroll of Hidden Lore など）は 2 行になるので、
+   少し小さくし、左上の丸いボタン（やり直し・BGM）の右に置く（ボタンと重ならない）。日本語の見出しは変えない */
+html:lang(en) body.ui-landscape #title-screen .cx-split > .cx-page[data-role="list"] .ts-head {
+  font-size: clamp(16px, 5.2vh, 22px); line-height: 1.25;
+  padding-left: calc(var(--ls-edge) + var(--ls-round-btn) * 2 + var(--ls-gap));
+}
+
+/* ---- 異聞之巻・用語リンク・用語の解説の窓（Phase 3・2026-12-16。src/ibunView.js）----
+   図鑑（怪異之巻・法術之巻）と同じ色と大きさ（--fw）。用語の解説の窓と立ち絵の拡大は画面全体（body）に重ねる */
+.term-link {
+  display: inline; margin: 0; padding: 0; border: 0; background: none;
+  font: inherit; color: inherit; letter-spacing: inherit; line-height: inherit; text-align: inherit;
+  text-decoration: underline dotted rgba(217, 181, 106, 0.85); text-underline-offset: 0.22em; text-decoration-thickness: 1px;
+  cursor: help; -webkit-tap-highlight-color: transparent;
+}
+/* 図鑑・異聞之巻の文章の中のリンク: タイトル画面のボタンの決まり（横画面の大きさ・余白など）を受けない（id と 2 つの class で優先する） */
+#title-screen button.term-link.term-link, #title-screen button.term-link.term-link:hover, #title-screen button.term-link.term-link:focus-visible {
+  display: inline; width: auto; min-width: 0; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none;
+  font: inherit; font-size: inherit; line-height: inherit; letter-spacing: inherit; color: inherit; text-align: inherit; vertical-align: baseline;
+}
+#title-screen button.term-link.term-link:hover, #title-screen button.term-link.term-link:focus-visible { color: #f3dca3; }
+.term-link:hover, .term-link:focus-visible { outline: none; color: #f3dca3; text-decoration-style: solid; }
+.talk-root .term-link { color: #f3e2b8; pointer-events: auto; }
+/* 一覧 */
+#title-screen .ib-search {
+  width: 100%; box-sizing: border-box; margin: 0 0 calc(var(--fw, 400px) * 0.025);
+  padding: 0.55em 0.8em; font: inherit; font-size: calc(var(--fw, 400px) * 0.038);
+  color: var(--cx-text); background: rgba(0, 0, 0, 0.35); border: 1px solid var(--cx-gold-dim); border-radius: 4px;
+}
+#title-screen .ib-search:focus { outline: none; border-color: var(--cx-gold); }
+#title-screen .ib-search::placeholder { color: var(--cx-sub); }
+#title-screen .cx-item.ib-locked { cursor: default; opacity: 0.55; border-style: dotted; }
+#title-screen .cx-item.ib-locked:hover { background: rgba(10, 5, 16, 0.62); border-color: var(--cx-gold-dim); }
+#title-screen .cx-item.ib-hibun { margin-top: calc(var(--fw, 400px) * 0.03); border-color: rgba(190, 150, 230, 0.6); background: rgba(40, 16, 60, 0.7); }
+#title-screen .cx-item.ib-hibun-sealed .cx-item-sub { color: #d2a2ff; letter-spacing: 0.3em; }
+.ib-hibun-head { border-bottom: 0; margin: 0; }
+.ib-none { color: var(--cx-sub); text-align: center; margin-top: 1em; }
+/* 用語・神霊之記・秘聞之巻のページ */
+.ib-tags { display: flex; flex-wrap: wrap; gap: 0.4em; margin-bottom: 0.3em; }
+.ib-tags:empty { display: none; }
+.ib-tag { font-size: calc(var(--fw, 400px) * 0.028); letter-spacing: 0.08em; padding: 0.1em 0.55em; border: 1px solid var(--cx-gold-dim); border-radius: 3px; color: var(--cx-sub); }
+.ib-origin-real { color: #b9d4c0; border-color: rgba(150, 200, 165, 0.5); }
+.ib-origin-mixed { color: #d8cba6; }
+.ib-origin-work { color: #d6b8ee; border-color: rgba(200, 160, 235, 0.5); }
+.ib-provisional { color: #ffb3a1; border-color: rgba(255, 150, 120, 0.55); border-style: dashed; }
+.ib-reading { color: var(--cx-sub); font-size: calc(var(--fw, 400px) * 0.032); letter-spacing: 0.25em; margin: 0.1em 0 0.4em; }
+.ib-term .cx-text:first-of-type { margin-top: 0.3em; }
+.ib-more { padding-top: 0.5em; border-top: 1px dashed var(--cx-gold-dim); }
+.ib-related-row { display: flex; flex-wrap: wrap; gap: 0.5em; margin-top: 0.3em; }
+#title-screen .ib-related-item, .term-view .ib-related-item { padding: 0.45em 0.9em; font-size: calc(var(--fw, 400px) * 0.034); }
+.ib-forms { display: flex; gap: 0.5em; margin-top: 0.5em; }
+#title-screen .ib-form { flex: 1; padding: 0.55em 0.4em; font-size: calc(var(--fw, 400px) * 0.034); }
+#title-screen .ib-form[aria-pressed="true"] { border-color: var(--cx-gold); color: var(--cx-gold); background: rgba(50, 30, 20, 0.6); }
+.cx-figure.ib-portrait { height: calc(var(--fw, 400px) * 0.95); cursor: zoom-in; }
+#title-screen .ib-zoom-btn { display: block; margin: 0.5em auto 0; padding: 0.4em 1.2em; font-size: calc(var(--fw, 400px) * 0.032); }
+.ib-seal { display: inline-block; margin: 0.4em 0; padding: 0.1em 0.8em; color: #d2a2ff; border: 1px solid rgba(210, 162, 255, 0.6); letter-spacing: 0.4em; font-size: calc(var(--fw, 400px) * 0.034); }
+.ib-sealed-text { margin: 1.2em 0 0; color: #e6dcf5; font-size: calc(var(--fw, 400px) * 0.045); line-height: 2; letter-spacing: 0.12em; white-space: pre-line; text-align: center; }
+.ib-hibun-sealed { text-align: center; }
+/* 横画面（左に一覧・右に本文）: 本文の立ち絵は高さに合わせる */
+body.ui-landscape .cx-figure.ib-portrait { height: 62vh; }
+/* 用語の解説の窓 */
+.term-view {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(6, 3, 10, 0.62); animation: fadein 0.2s ease both;
+  --fw: min(100vw, 520px);
+  font-family: inherit;
+}
+.term-view[hidden] { display: none; }
+.term-panel {
+  display: flex; flex-direction: column;
+  width: min(92vw, 520px); max-height: 86vh; box-sizing: border-box;
+  padding: calc(var(--fw) * 0.045) calc(var(--fw) * 0.05) calc(var(--fw) * 0.035);
+  background: linear-gradient(180deg, rgba(34, 18, 48, 0.97), rgba(18, 9, 28, 0.98));
+  border: 1px solid var(--cx-gold-dim); border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 24px rgba(120, 60, 170, 0.35);
+  text-align: left; cursor: auto; user-select: text; -webkit-user-select: text;
+}
+.term-scroll { flex: 1; min-height: 0; padding-right: 4px; }
+.term-foot { display: flex; gap: 0.6em; margin-top: calc(var(--fw) * 0.035); }
+.term-view button:not(.term-link) {
+  padding: 0.55em 1em; font: inherit; font-size: calc(var(--fw) * 0.036); letter-spacing: 0.08em;
+  color: #f6efdc; background: rgba(10, 5, 16, 0.62); border: 1px solid var(--cx-gold-dim); border-radius: 4px; cursor: pointer;
+}
+.term-view .term-close, .term-view .term-back { flex: 1; }
+.term-view button[hidden] { display: none; }
+.term-view button:not(.term-link):hover, .term-view button:not(.term-link):focus-visible { outline: none; background: rgba(36, 20, 50, 0.78); border-color: rgba(246, 239, 220, 0.6); }
+body.ui-landscape .term-panel { max-height: 92vh; width: min(80vw, 560px); }
+/* 立ち絵の拡大 */
+.ib-zoom { position: fixed; inset: 0; z-index: 61; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(4, 2, 8, 0.9); cursor: zoom-out; animation: fadein 0.2s ease both; }
+.ib-zoom-figure { position: relative; width: 96vw; height: 86vh; display: flex; align-items: center; justify-content: center; color: var(--cx-sub); }
+.ib-zoom-figure img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ib-zoom-figure img[hidden], .ib-zoom-figure [hidden] { display: none; }
+.ib-zoom-close { padding: 0.5em 1.4em; font: inherit; font-size: 15px; color: #f6efdc; background: rgba(10, 5, 16, 0.7); border: 1px solid var(--cx-gold-dim); border-radius: 4px; cursor: pointer; }
+
+/* 異聞之巻 Phase 4B（2026-12-18）: 豊雲姫尊の創作上の注記（本文の後に独立して出す）・秘聞之巻の 3 項目の見出し */
+.ib-note { margin-top: 1.1em; padding-top: 0.6em; border-top: 1px solid var(--cx-gold-dim); }
+.ib-note .cx-text { color: var(--cx-sub); font-size: 0.88em; }
+.ib-hibun-page .cx-subhead { margin-top: 1.2em; }
+.ib-hibun-page .cx-name + .cx-subhead { margin-top: 0.5em; }
+
+/* ---- 英語の狭い縦画面の上の帯（2026-12-20、Phase 6。幅 380 以下・英語だけ。日本語と通常の画面幅は変えない） ----
+   ① 上の帯: 幅 360 前後で右端のやり直しボタンが数 px 切れていた → 数値の間隔をさらに詰める
+   ② ステージ帯: 長い名前（Toyokumohime-no-Mikoto）で右の速度の表示が画面の外に出ていた → 名前の字を小さくし、
+      それでも入らないときだけ名前の終わりを「…」にする（速度・法具の表示を優先して残す） */
+@media (max-width: 380px) {
+  html:lang(en) #hud .stats { gap: 3px; }
+  html:lang(en) #stagebar { gap: 6px; padding-left: 10px; padding-right: 10px; }
+  html:lang(en) #stage-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 12px; letter-spacing: 0.02em; }
+}
+@media (max-width: 340px) {
+  html:lang(en) #stage-name { font-size: 11px; letter-spacing: 0; }
+}
+/* 幅 381〜420 の縦画面の上の帯（2026-12-20、Phase 6。日本語・英語とも）: 幅 390 で右端のやり直しボタンが数 px 切れていた
+   （浄化率が 2 桁になると、さらに切れる）。間隔と題字を幅 380 以下と同じ大きさに詰める（2 行にはしない） */
+@media (min-width: 381px) and (max-width: 420px) {
+  #hud { gap: 4px; }
+  #hud .title { font-size: 13px; letter-spacing: 0.02em; }
+}
+/* タッチ端末の縦画面で幅 421 以上（大きいスマートフォン 428〜430・タブレット。2026-12-20、Phase 6。日本語・英語とも）:
+   上の帯とステージ帯は「幅 420 以下」の条件でスマートフォン用になっていたため、幅 430 などでは PC 用のまま全項目が並び、
+   BGM・やり直しのボタンが画面の外に出ていた。縦画面のタッチ端末（body[data-layout="portrait"]。src/layoutMode.js）では
+   幅にかかわらず、幅 420 以下と同じ上の帯・ステージ帯にする。PC（マウス）・横画面は変えない */
+@media (min-width: 421px) {
+  body[data-layout="portrait"] #hud { gap: 6px; padding: 6px 12px; }
+  body[data-layout="portrait"] #hud .title { font-size: 15px; letter-spacing: 0.05em; }
+  body[data-layout="portrait"] #hud .title span, body[data-layout="portrait"] #hud .stat small { display: none; }
+  body[data-layout="portrait"] #hud .stats { gap: 7px; font-size: 10px; }
+  body[data-layout="portrait"] #hud .stat b { font-size: 13px; }
+  body[data-layout="portrait"] #hud .hp { letter-spacing: 0; }
+  body[data-layout="portrait"] #hud .stat.talisman, body[data-layout="portrait"] #hud .stat.circle, body[data-layout="portrait"] #hud .stat.speed { display: none; }
+  body[data-layout="portrait"] #stage-rescued, body[data-layout="portrait"] #stage-tools { display: none; }
+  body[data-layout="portrait"] #stage-speed { display: inline; margin-left: auto; }
+  html:lang(en) body[data-layout="portrait"] #hud .stats { gap: 4px; }
+}
+/* 幅 341〜380（2026-12-20、Phase 6。日本語・英語とも）: 幅 360 で浄化率が 2 桁になると、右端のやり直しボタンが 1〜4px 切れていた → 左右の余白を詰める */
+@media (min-width: 341px) and (max-width: 380px) {
+  #hud { padding-left: 5px; padding-right: 5px; }
+  #hud .title { letter-spacing: 0; }
+}
+/* 幅 341〜359（折りたたみ端末の外側の画面 344 など）: 幅 340 以下と同じ大きさにする（そのままでは右端のボタンが 10px 以上切れていた） */
+@media (min-width: 341px) and (max-width: 359px) {
+  #hud { gap: 3px; }
+  #hud .title { font-size: 11px; }
+  #hud .stats { gap: 3px; font-size: 9px; }
+  #hud .stat b { font-size: 11px; }
+  #btn-bgm, #btn-restart { width: 28px; height: 28px; font-size: 13px; }
+}
+/* 幅 380 以下の仕上げ（2026-12-20、Phase 6）: 法具が未解放の「—」は数字より幅があり、幅 320〜360 でまだ 1〜6px 切れていた →
+   BGM・やり直しのボタンを幅 340 以下と同じ 28px にし、間隔を詰める（英語は数値の見出しが長いので、幅 359 以下はさらに 1px） */
+@media (max-width: 380px) {
+  #hud { gap: 3px; }
+  #btn-bgm, #btn-restart { width: 28px; height: 28px; font-size: 13px; }
+}
+@media (max-width: 359px) {
+  html:lang(en) #hud { gap: 2px; }
+}

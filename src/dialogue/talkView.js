@@ -4,8 +4,9 @@
 // 会話中はこの層が入力を受け取る（クリック・タップで次へ）。方向パッド・法具ボタン（#controls）は覆わない。
 // スマートフォン横画面（setLayoutMode('landscape')）: 層は #frame の中のまま、CSS で画面全体（セーフエリアの内側）に広げ、
 //   立ち絵の位置・大きさは TALK_CONFIG.LANDSCAPE（画面全体に対する割合）で決める。会話の進行・演出の状態には触れない。
-import { TALK_CONFIG } from './talkData.js?v=0.9.2-beta';
-import { requestImage, whenDecoded, IMAGE_PRIORITY } from '../images.js?v=0.9.2-beta';
+import { tr } from '../i18n.js?v=0.10.0-beta';
+import { TALK_CONFIG } from './talkData.js?v=0.10.0-beta';
+import { requestImage, whenDecoded, IMAGE_PRIORITY } from '../images.js?v=0.10.0-beta';
 
 export class TalkView {
   /**
@@ -55,7 +56,7 @@ export class TalkView {
     this.skipBtn = el('button', 'talk-skip');
     this.skipBtn.type = 'button';
     this.skipBtn.tabIndex = -1;
-    this.skipBtn.textContent = 'SKIP';
+    this.skipBtn.textContent = tr('talk.skip');
     foot.append(this.progEl, this.nextBtn);
     this.win.append(this.skipBtn, this.nameEl, this.textEl, foot);
     this.root.appendChild(this.win);
@@ -99,6 +100,8 @@ export class TalkView {
 
     this.onAdvance = () => director.advance();
     this.onSkip = () => director.skip();
+    // セリフの文字の入れ方（main.js が異聞之巻の用語リンク付きに差し替える。既定は文字だけ）
+    this.renderText = (target, v) => { target.textContent = v.text; };
     // 会話の層のどこをクリック・タップしても次へ（SKIP は別）。下の canvas・ゲームへは伝えない
     this.root.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -258,9 +261,9 @@ export class TalkView {
     this.root.dataset.phase = v.phase;
     this.nameEl.textContent = v.name;
     this.nameEl.hidden = !v.name;
-    this.textEl.textContent = v.text;
+    this.renderText(this.textEl, v);
     this.progEl.textContent = `${v.index + 1} / ${v.total}`;
-    this.nextBtn.textContent = v.last ? '閉じる ▼' : '次へ ▼';
+    this.nextBtn.textContent = v.last ? tr('talk.close') : tr('talk.next');
     this.skipBtn.hidden = v.state !== 'open';
     this.setPortrait('left', v.left);
     this.setPortrait('right', v.right);

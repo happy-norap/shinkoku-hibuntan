@@ -2,16 +2,55 @@
 // - 戦闘中セリフ・口上: プレイエリアの上端に、立ち絵＋名前＋セリフの小さな帯。入力は奪わない（pointer-events: none）
 // - ストーリー会話: プレイエリアの下部に会話ウィンドウ。クリック・タップで次へ
 // プレイエリア（#frame）の中に置くので、スマートフォンの方向パッド・法具ボタン（#controls）は覆わない。
+// 豊雲姫尊の口上（2026-12-20）: 上端の帯が主人公に重なるときは、プレイエリアの下端に出す（主人公を隠さない）。
+//   出るときに主人公の位置で上か下かを決め、表示中に主人公が帯の下へ入ったら、反対側が空いていれば移す（短い間に行き来しない）。
+//   位置だけを変える（文章・表示時間・口上の進行は変えない）。ほかの話し手の戦闘中セリフは上端のまま
 
-import { requestImage, IMAGE_PRIORITY } from '../images.js?v=0.9.2-beta';
+import { tr } from '../i18n.js?v=0.10.0-beta';
+import { requestImage, IMAGE_PRIORITY } from '../images.js?v=0.10.0-beta';
+
+/** 帯の位置を変える話し手（豊雲姫尊） */
+export const MOVABLE_SPEAKERS = ['goddess'];
+/** 主人公のまわりに空ける余白（プレイエリアの高さに対する割合。約 1.5 マス）・帯の端からの間隔（CSS の top / bottom と同じ px） */
+const CUT_MARGIN = 0.035;
+const CUT_EDGE_PX = 6;
+/** 表示中に移したあと、次に移せるまでの時間（ミリ秒。行き来しないように） */
+const CUT_MOVE_COOLDOWN = 900;
+
+/**
+ * 口上の帯を上・下のどちらに出すか（DOM 非依存・単体テスト対象）。
+ * @param {{ player: {x:number,y:number}|null, boxH: number, boxL: number, boxR: number, H: number, edge?: number, margin?: number, current?: 'top'|'bottom'|null }} o
+ *   player: 主人公の位置（プレイエリアに対する割合 0〜1）。boxH: 帯の高さ（px）。boxL / boxR: 帯の左右の端（割合）。H: プレイエリアの高さ（px）
+ * @returns {'top'|'bottom'} current があれば、重なっていない限りそのまま
+ */
+export function chooseCutPlace({ player, boxH, boxL = 0, boxR = 1, H, edge = CUT_EDGE_PX, margin = CUT_MARGIN, current = null }) {
+  const cur = current || 'top';
+  if (!player || !(H > 0)) return cur;
+  const band = (place) => (place === 'top'
+    ? [edge / H - margin, (edge + boxH) / H + margin]
+    : [1 - (edge + boxH) / H - margin, 1 - edge / H + margin]);
+  const hits = (place) => {
+    const [t, b] = band(place);
+    return player.y >= t && player.y <= b && player.x >= boxL - margin && player.x <= boxR + margin;
+  };
+  if (!hits(cur)) return cur;
+  const other = cur === 'top' ? 'bottom' : 'top';
+  return hits(other) ? cur : other; // 両方に重なる（帯がとても高い）ときは動かさない
+}
 
 export class DialogueView {
   /**
    * @param {HTMLElement} frame  プレイエリア（#frame）
    * @param {import('./dialogueSystem.js').DialogueSystem} system
+   * @param {{ playerAt?: () => ({x:number,y:number}|null), now?: () => number }} [o]
+   *   playerAt: 主人公の位置（プレイエリアに対する割合 0〜1。戦闘中でなければ null）。無ければ口上も上端のまま
    */
-  constructor(frame, system) {
+  constructor(frame, system, { playerAt = null, now = () => performance.now() } = {}) {
     this.system = system;
+    this.playerAt = playerAt;
+    this.now = now;
+    this.cutPlace = 'top';
+    this.cutMovedAt = -Infinity;
     this.root = document.createElement('div');
     this.root.className = 'dlg-root';
     frame.appendChild(this.root);
@@ -58,7 +97,7 @@ export class DialogueView {
         this.storyName.textContent = s.name;
         this.storyName.hidden = !s.name;
         this.storyText.textContent = s.text;
-        this.storyNext.textContent = s.index + 1 < s.total ? `▼ ${s.index + 1}/${s.total}` : '▼ 終わり';
+        this.storyNext.textContent = s.index + 1 < s.total ? `▼ ${s.index + 1}/${s.total}` : tr('talk.storyEnd');
         setPortrait(this.storyPortrait, s.portrait);
         this.story.dataset.side = s.side;
       }
@@ -77,14 +116,45 @@ export class DialogueView {
         setPortrait(this.cutPortrait, b.portrait);
         this.cut.dataset.side = b.side;
         this.cut.dataset.mode = b.mode;
+        // 新しい行は上端を基準に、主人公に重なるなら下端へ（文章を入れた後の高さで判断する）
+        this.cutPlace = 'top';
+        this.cut.dataset.place = 'top';
+        if (this.movable(b)) this.placeCut(true);
         // 同じ行の表示し直しでもフェードインし直す
         this.cut.classList.remove('show');
         void this.cut.offsetWidth;
       }
       this.cut.classList.toggle('show', !!b);
     }
+    else if (b && this.movable(b)) this.placeCut(false);
     // 消える少し前にフェードアウト
     if (b) this.cut.classList.toggle('fading', b.duration - b.t < sys.cfg.FADE);
+  }
+
+  /** 位置を変える口上か */
+  movable(b) {
+    return !!this.playerAt && MOVABLE_SPEAKERS.includes(b.speaker);
+  }
+
+  /** 口上の帯を、主人公に重ならない側へ置く。fresh: 新しい行（すぐ決める）。表示中は短い間に行き来しない */
+  placeCut(fresh) {
+    const H = this.root.clientHeight, W = this.root.clientWidth;
+    if (!(H > 0) || !(W > 0)) return;
+    const t = this.now();
+    if (!fresh && t - this.cutMovedAt < CUT_MOVE_COOLDOWN) return;
+    const player = this.playerAt();
+    const left = this.cut.offsetLeft;
+    const place = chooseCutPlace({ player, boxH: this.cut.offsetHeight, boxL: left / W, boxR: (left + this.cut.offsetWidth) / W, H, current: this.cutPlace });
+    if (place === this.cutPlace) return;
+    this.cutPlace = place;
+    this.cut.dataset.place = place;
+    if (!fresh) {
+      this.cutMovedAt = t;
+      // 移したときは、その場でフェードインし直す（位置が飛んだように見せない）
+      this.cut.classList.remove('show');
+      void this.cut.offsetWidth;
+      this.cut.classList.add('show');
+    }
   }
 }
 

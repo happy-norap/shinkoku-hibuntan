@@ -1,31 +1,38 @@
 // エントリーポイント: ゲーム・ステージ進行・描画・入力・HUD・エンディング・BGM をつなぐ
-import { Game, CURSE_NAMES, CURSE_KINDS } from './game.js?v=0.9.2-beta';
-import { Renderer } from './renderer.js?v=0.9.2-beta';
-import { Input } from './input.js?v=0.9.2-beta';
-import { EndingScene } from './ending/scene.js?v=0.9.2-beta';
-import { EndingRenderer } from './ending/renderer.js?v=0.9.2-beta';
-import { ENDING_CONFIG } from './ending/config.js?v=0.9.2-beta';
-import { BgmPlayer } from './bgm.js?v=0.9.2-beta';
-import { BGM_TRACKS, BGM_SETTINGS } from './bgmConfig.js?v=0.9.2-beta';
-import { desiredBgm } from './bgmScene.js?v=0.9.2-beta';
-import { STAGES } from './stages.js?v=0.9.2-beta';
-import { Progress, toEndingRescued } from './progress.js?v=0.9.2-beta';
-import { ENEMY_TYPES, ENEMY_NAMES } from './enemies.js?v=0.9.2-beta';
-import { OCHI_SCENARIOS, setupOchiScenario, ONMYO_SCENARIOS, setupOnmyoScenario, GODDESS_SCENARIOS, setupGoddessScenario } from './devScenarios.js?v=0.9.2-beta';
-import { DialogueSystem } from './dialogue/dialogueSystem.js?v=0.9.2-beta';
-import { DialogueView } from './dialogue/dialogueView.js?v=0.9.2-beta';
-import { DIALOGUES } from './dialogue/dialogueData.js?v=0.9.2-beta';
-import { TalkDirector, TalkScene } from './dialogue/talk.js?v=0.9.2-beta';
-import { TalkView } from './dialogue/talkView.js?v=0.9.2-beta';
-import { TALK_CHARACTERS, stageTalk } from './dialogue/talkData.js?v=0.9.2-beta';
-import { simulateTrigger, REASON_LABELS } from './reinforcements.js?v=0.9.2-beta';
-import { TitleScene, TITLE_STAGE, capRendererEffects } from './title.js?v=0.9.2-beta';
-import { TITLE_CONFIG } from './titleConfig.js?v=0.9.2-beta';
-import { ToolUnlockView, buildArtsList, buildGuide, buildToolPage, buildEnemyList, buildEnemyPage } from './codexView.js?v=0.9.2-beta';
-import { TOOL_CODEX, applyCodexText, CODEX_LOAD } from './codexData.js?v=0.9.2-beta';
-import { RELEASE, VERSION, VERSION_LABEL } from './buildInfo.js?v=0.9.2-beta';
-import { preloadImages, demoteQueuedImages, imageQueueState, IMAGE_PRIORITY } from './images.js?v=0.9.2-beta';
-import { decideLayoutMode, fitLandscapeField } from './layoutMode.js?v=0.9.2-beta';
+import { Game, CURSE_NAMES, CURSE_KINDS } from './game.js?v=0.10.0-beta';
+import { Renderer } from './renderer.js?v=0.10.0-beta';
+import { Input } from './input.js?v=0.10.0-beta';
+import { EndingScene } from './ending/scene.js?v=0.10.0-beta';
+import { EndingRenderer } from './ending/renderer.js?v=0.10.0-beta';
+import { ENDING_CONFIG } from './ending/config.js?v=0.10.0-beta';
+import { BgmPlayer } from './bgm.js?v=0.10.0-beta';
+import { BGM_TRACKS, BGM_SETTINGS } from './bgmConfig.js?v=0.10.0-beta';
+import { desiredBgm } from './bgmScene.js?v=0.10.0-beta';
+import { STAGES } from './stages.js?v=0.10.0-beta';
+import { Progress, toEndingRescued } from './progress.js?v=0.10.0-beta';
+import { ENEMY_TYPES, ENEMY_NAMES } from './enemies.js?v=0.10.0-beta';
+import { OCHI_SCENARIOS, setupOchiScenario, ONMYO_SCENARIOS, setupOnmyoScenario, GODDESS_SCENARIOS, setupGoddessScenario } from './devScenarios.js?v=0.10.0-beta';
+import { DialogueSystem } from './dialogue/dialogueSystem.js?v=0.10.0-beta';
+import { DialogueView } from './dialogue/dialogueView.js?v=0.10.0-beta';
+import { DIALOGUES } from './dialogue/dialogueData.js?v=0.10.0-beta';
+import { TalkDirector, TalkScene } from './dialogue/talk.js?v=0.10.0-beta';
+import { TalkView } from './dialogue/talkView.js?v=0.10.0-beta';
+import { TALK_CHARACTERS, stageTalk } from './dialogue/talkData.js?v=0.10.0-beta';
+import { simulateTrigger, REASON_LABELS } from './reinforcements.js?v=0.10.0-beta';
+import { TitleScene, TITLE_STAGE, capRendererEffects } from './title.js?v=0.10.0-beta';
+import { TITLE_CONFIG } from './titleConfig.js?v=0.10.0-beta';
+import { ToolUnlockView, buildArtsList, buildGuide, buildToolPage, buildEnemyList, buildEnemyPage } from './codexView.js?v=0.10.0-beta';
+import { TOOL_CODEX, applyCodexText, CODEX_LOAD } from './codexData.js?v=0.10.0-beta';
+import { RELEASE, VERSION } from './buildInfo.js?v=0.10.0-beta';
+import { tr, applyStaticText, I18N } from './i18n.js?v=0.10.0-beta';
+import { LANG, LANG_CHOICES, saveLang, urlForLang } from './langs.js?v=0.10.0-beta';
+import { preloadImages, demoteQueuedImages, imageQueueState, IMAGE_PRIORITY } from './images.js?v=0.10.0-beta';
+import { decideLayoutMode, fitLandscapeField } from './layoutMode.js?v=0.10.0-beta';
+import { PlayRecord, recordOptionsFor } from './record.js?v=0.10.0-beta';
+import { IBUN_LOAD, applyIbun, TALK_IDS } from './ibunData.js?v=0.10.0-beta';
+import {
+  TERM_LINKS, TermView, setLinkedText, buildIbunList, buildTermPage, buildShinreiPage, buildHibunPage, zoomOpen, closeZoom, IBUN_VIEW_STATE,
+} from './ibunView.js?v=0.10.0-beta';
 
 const STEP = 1 / 60; // ゲーム更新は固定間隔
 const RESCUE_OVERLAY_DELAY = 1.8; // 救出演出を見せてからクリア画面を出す（秒）
@@ -35,6 +42,19 @@ const canvas = $('game');
 const stageEl = $('stage');
 const frame = $('frame');
 const overlay = $('overlay');
+
+// 表示言語: HTML に直接書いた文言を入れ替える（文章は content/<言語>/。言語は起動のときに決まる）
+document.documentElement.lang = LANG;
+document.title = tr('game.title');
+applyStaticText(document);
+// 文章データそのものを読めなかったときだけ出す案内（文章データが無いので、ここに直接書く）。ゲームは止めない
+if (!I18N.ok) {
+  const note = document.createElement('div');
+  note.id = 'text-error';
+  note.setAttribute('role', 'alert');
+  note.textContent = '文章を読み込めませんでした。ページを再読み込みしてください。 / Could not load the text. Please reload the page.';
+  document.body.appendChild(note);
+}
 
 const params = new URLSearchParams(location.search);
 if (params.get('touch') === '1') document.body.classList.add('force-touch');
@@ -74,7 +94,10 @@ const portraitExpression = (pid) => {
   return null;
 };
 const dialogue = new DialogueSystem({ dev: DEV, portraitExpression });
-const dialogueView = new DialogueView(frame, dialogue);
+// 豊雲姫尊の口上の帯は、主人公に重なるときプレイエリアの下端に出す（主人公の位置は、プレイエリアに対する割合）
+const dialogueView = new DialogueView(frame, dialogue, {
+  playerAt: () => (mode === 'game' && game.player ? { x: (game.player.x + 0.5) / game.cfg.GRID_W, y: (game.player.y + 0.5) / game.cfg.GRID_H } : null),
+});
 game.enemyPauseFilter = (e) => dialogue.isEnemyPaused(e); // 口上の間だけ指定の敵の AI を止める
 dialogueView.onAdvance = () => dialogue.advance();
 dialogue.on('dialogue_started', (ev) => {
@@ -87,6 +110,28 @@ dialogue.on('dialogue_started', (ev) => {
 // 戦闘後: クリア・鎮静の後に始める（ゲームは止まったまま）。終わったら救出演出・クリア画面・エンディングへ
 const talk = new TalkDirector();
 const talkView = new TalkView(frame, talk);
+// ---- 攻略記録と異聞之巻の用語リンク（Phase 3。src/record.js・src/ibunData.js・src/ibunView.js） ----
+// 攻略記録: 通常のプレイ = localStorage の shinkoku.record / 開発者モード・テスト = shinkoku.record.dev（通常の記録に混ざらない）。
+// 異聞之巻の解放にだけ使う（クリア・エンディングの判定・ゲームの進行には使わない）
+// 自動テスト（tests/ のページの中で開いたゲーム）も開発用の保存先にする（公開版では判定しない）
+const UNDER_TEST = !RELEASE && (() => { try { return window.parent !== window && /\/tests\//.test(window.parent.location.pathname); } catch (_) { return false; } })();
+const record = new PlayRecord(recordOptionsFor(params, { dev: DEV || UNDER_TEST }));
+// 用語の解説の窓（会話・図鑑のリンクから。いまの画面の上に重ねる。開いている間はゲーム・会話の時間を止め、キーはこの窓だけが受け取る）
+const termView = new TermView();
+TERM_LINKS.record = record;
+TERM_LINKS.open = (id, from) => termView.open(id, from);
+// 会話のセリフ: content/ibun.json の links の 'talk:<文章 ID>' があれば用語リンクを付ける（表示する文字は同じ）
+talkView.renderText = (target, v) => {
+  // 攻略記録: 実際に表示されたセリフ（会話ウインドウが開いている間だけ。SKIP で飛ばしたセリフ・終わりのフェード中・開発者の確認は残さない）。
+  // リンクの前に記録するので、そのセリフで解放される用語は、そのセリフから開ける
+  if (v.key && v.state === 'open' && talk.mode && talk.mode !== 'preview') record.seeLine(v.key);
+  setLinkedText(target, v.text, { key: v.key ? `talk:${v.key}` : null });
+};
+/** 攻略記録の会話の ID（stage1:pre / stage6:post:normal など。src/ibunData.js の TALK_IDS） */
+function talkRecordId(stageId, phase, variant = null) {
+  for (const id of [variant ? `${stageId}:${phase}:${variant}` : null, `${stageId}:${phase}`, `${stageId}:${phase}:normal`]) if (id && TALK_IDS.includes(id)) return id;
+  return null;
+}
 // 開発者モード: ?talk=0 で戦闘前の会話を自動で出さない（「会話の確認…」から切り替え・再生できる）
 let talkAuto = !(DEV && params.get('talk') === '0');
 /** 会話の終わりの共通処理: 押しっぱなしの入力を離してから onEnd */
@@ -101,12 +146,17 @@ const afterTalk = (onEnd) => (reason) => {
  */
 function startTalk(phase, { preview = false, onEnd = null, stageId = progress.stage.id } = {}) {
   input.releaseAll();
-  return talk.start(phase, stageId, {
+  const id = preview ? null : talkRecordId(stageId, phase);
+  const started = talk.start(phase, stageId, {
     preview,
     wait: phase === 'pre' ? () => !renderer.banner : null,
     imageReady: (src) => talkView.imageReady(src),
-    onEnd: afterTalk(onEnd),
+    // 攻略記録: 最後まで進めた会話（SKIP・やり直しでの中断は残さない）
+    onEnd: afterTalk((reason) => { if (id && reason === 'completed') record.finishTalk(id); if (onEnd) onEnd(reason); }),
   });
+  // 攻略記録: 会話を始めた（記録だけ。解放条件には使わない。セリフは表示されたときに 1 つずつ残す）。開発者の確認（preview）は残さない
+  if (started && id) record.viewTalk(id);
+  return started;
 }
 /** 神霊の鎮静後の会話の分岐: 完勝（overwhelming）だけ専用の会話。通常勝利・開発者の鎮静は通常 */
 const victoryTalkVariant = (victory) => (victory && victory.type === 'overwhelming' ? 'overwhelming' : 'normal');
@@ -161,15 +211,21 @@ let fxSkip = false;
  */
 function startPost({ preview = false, talk: withTalk = true, onEnd = null, stage = progress.stage, charId = purifyCharOf(stage), variant = null } = {}) {
   input.releaseAll();
-  return talk.startPost(stage.id, {
+  // 攻略記録の会話の ID（会話が無いステージ・演出だけ・開発者の確認は null）
+  const id = !preview && withTalk && stageTalk(stage.id, 'post', undefined, variant) ? talkRecordId(stage.id, 'post', variant) : null;
+  const started = talk.startPost(stage.id, {
     charId,
     preview,
     variant,
     talk: withTalk,
     skipFx: DEV && fxSkip,
     imageReady: (src) => talkView.imageReady(src),
-    onEnd: afterTalk(onEnd),
+    // 攻略記録: 最後まで進めた会話（SKIP は残さない）
+    onEnd: afterTalk((reason) => { if (id && reason === 'completed') record.finishTalk(id); if (onEnd) onEnd(reason); }),
   });
+  // 攻略記録: 戦闘後の会話を始めた（浄化演出の始まりの時点。記録だけ）
+  if (started && id) record.viewTalk(id);
+  return started;
 }
 /** ステージの立ち絵（浄化される神使・神霊の両方の姿と、会話に出るキャラクター）を先読みする */
 function preloadStagePortraits(stage) {
@@ -334,7 +390,7 @@ let audioUnlocked = false;
 let clearInfo = null; // 直前のステージクリアの結果（救出した神使など）
 let clearTimer = 0;
 
-const stageLabel = (s) => (s.category === 'extra' ? `EXTRA ${s.number}` : `STAGE ${s.number}`);
+const stageLabel = (s) => tr(s.category === 'extra' ? 'stage.extra' : 'stage.main', { number: s.number });
 
 /**
  * ステージを始める（開始・やり直し・次のステージ）。
@@ -373,9 +429,9 @@ function updateStageBar() {
   stageBar.no.textContent = stageLabel(s);
   stageBar.name.textContent = s.name;
   const motifs = progress.mainRescued.map((r) => r.motif);
-  stageBar.rescued.textContent = motifs.length ? `救出 ${motifs.join('・')}` : '';
+  stageBar.rescued.textContent = motifs.length ? tr('stage.rescued', { names: motifs.join(tr('list.separator')) }) : '';
   const tools = progress.unlockedTools.map((id) => STAGES.tools[id]?.short || id);
-  stageBar.tools.textContent = `法具 ${tools.length ? tools.join('・') : 'なし'}`;
+  stageBar.tools.textContent = tr('stage.tools', { names: tools.length ? tools.join(tr('list.separator')) : tr('stage.toolsNone') });
 }
 
 // ---- 場面（通常ゲーム / エンディング） ----
@@ -392,6 +448,10 @@ function startEnding(reason) {
   const rescued = toEndingRescued(progress.mainRescued, ENDING_CONFIG.RESCUED_WOMEN, STAGES.main);
   // 神霊戦の結果（通常勝利 'normal' / 圧勝 'overwhelming' / 開発者 'dev'）。エンディングの演出の分岐は次の工程で作る（今は記録だけ）
   const victory = game.victory ? game.victory.type : null;
+  // 攻略記録: 最終ステージのクリアと、通常エンド・完勝エンドへの到達（完勝 = 圧勝 overwhelming。開発者のエンディング確認は開発用の記録へ）。
+  // 完勝エンドの記録は後から通常エンドを見ても消えない（秘聞之巻を封印し直さない）
+  if (reason === 'deityPacified') record.clearStage(progress.stage.id);
+  record.reachEnding(victory === 'overwhelming' ? 'complete' : 'normal');
   ending = new EndingScene({ rescued });
   ending.victory = victory;
   endingRenderer.reset(ending);
@@ -452,8 +512,8 @@ const bgmBtn = $('btn-bgm');
 function refreshBgmButton() {
   bgmBtn.textContent = '♪';
   bgmBtn.classList.toggle('off', bgm.muted);
-  bgmBtn.setAttribute('aria-label', bgm.muted ? 'BGM オフ（タップでオン）' : 'BGM オン（タップでオフ）');
-  bgmBtn.title = bgm.muted ? 'BGM: オフ' : 'BGM: オン';
+  bgmBtn.setAttribute('aria-label', bgm.muted ? tr('button.bgmOffLabel') : tr('button.bgmOnLabel'));
+  bgmBtn.title = bgm.muted ? tr('button.bgmOffTitle') : tr('button.bgmOnTitle');
 }
 bgmBtn.addEventListener('click', (e) => {
   e.preventDefault();
@@ -483,7 +543,7 @@ titleEl.querySelector('.ts-title').textContent = TITLE_CONFIG.GAME_TITLE;
 titleEl.querySelector('.ts-kana').textContent = TITLE_CONFIG.GAME_TITLE_KANA;
 const versionEl = titleEl.querySelector('.ts-version');
 if (versionEl) {
-  versionEl.textContent = VERSION_LABEL;
+  versionEl.textContent = tr('title.version', { version: VERSION.replace(/-.*$/, '') });
   versionEl.dataset.version = VERSION;
 }
 for (const el of titleEl.querySelectorAll('[data-text]')) el.textContent = titleText(el.dataset.text) ?? '';
@@ -492,7 +552,30 @@ frame.style.setProperty('--title-base', TITLE_CONFIG.BG_BASE);
 frame.style.setProperty('--title-shade', TITLE_CONFIG.BG_SHADE || 'transparent');
 frame.style.setProperty('--title-fade', `${TITLE_CONFIG.START_FADE}s`);
 
-const titleButtons = () => [...titleEl.querySelectorAll('.ts-page:not([hidden]) button')];
+// 言語の選択（選べる言語が 2 つ以上のときだけ出す）。選ぶと保存して読み込み直す。
+// タイトル画面にだけあるので、会話・戦闘の途中で言語は変わらない（進行はもともと保存していないので、失うものもない）
+const langEl = titleEl.querySelector('.ts-lang');
+if (LANG_CHOICES.length > 1) {
+  langEl.setAttribute('aria-label', tr('language.label'));
+  for (const l of LANG_CHOICES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.act = `lang:${l.code}`;
+    b.lang = l.code;
+    b.textContent = l.name; // その言語での名前（翻訳しない）
+    b.setAttribute('aria-pressed', String(l.code === LANG));
+    langEl.appendChild(b);
+  }
+  langEl.hidden = false;
+}
+function changeLang(code) {
+  if (code === LANG || !saveLang(code)) return;
+  const url = urlForLang(location.href, code);
+  if (url === location.href) location.reload();
+  else location.replace(url);
+}
+
+const titleButtons = () => [...titleEl.querySelectorAll('.ts-page:not([hidden]) button:not(:disabled)')];
 const bookEl = titleEl.querySelector('[data-page="book"]');
 /**
  * タイトル画面の場面: top（タイトル）/ codex（敵を知り、己を知る）/ enemies・enemy:<type>（怪異之巻）/
@@ -505,10 +588,17 @@ function buildBookPage(page) {
   if (page === 'guide') return buildGuide();
   if (page.startsWith('enemy:')) return buildEnemyPage(page.slice(6));
   if (page.startsWith('tool:')) return buildToolPage(page.slice(5));
+  // 異聞之巻（Phase 3）: 解放していない項目のページは作らない（null = 開けない）。解放の判定は攻略記録
+  const labels = { back: tr('codex.back'), backTitle: tr('codex.backTitle'), backList: tr('codex.backList') };
+  if (page === 'ibun') return buildIbunList(record, labels);
+  if (page.startsWith('term:')) return buildTermPage(page.slice(5), record, labels);
+  if (page.startsWith('shinrei:')) return buildShinreiPage(page.slice(8), record, labels);
+  if (page === 'hibun') return buildHibunPage(record, labels);
   return null;
 }
-/** その図鑑のページが属する一覧（enemies / arts） */
-const bookListOf = (page) => (page === 'enemies' || page.startsWith('enemy:') ? 'enemies' : 'arts');
+const isIbunPage = (page) => page === 'ibun' || page === 'hibun' || page.startsWith('term:') || page.startsWith('shinrei:');
+/** その図鑑のページが属する一覧（enemies / arts / ibun） */
+const bookListOf = (page) => (isIbunPage(page) ? 'ibun' : page === 'enemies' || page.startsWith('enemy:') ? 'enemies' : 'arts');
 /**
  * 図鑑の表示を作る。PC・縦画面は従来どおり 1 ページずつ（一覧 → 本文）。
  * スマートフォン横画面は左に一覧・右に本文（一覧のページでは右に案内）。ページの内容・ボタンの操作（data-act）は同じ
@@ -531,7 +621,7 @@ function buildBook(page) {
   if (page === listKey) {
     detail = document.createElement('div');
     detail.className = 'cx-page cx-empty';
-    detail.textContent = '左の一覧から選ぶと、ここに解説を表示します';
+    detail.textContent = tr('codex.choose');
   }
   detail.dataset.role = 'detail';
   split.append(list, detail);
@@ -589,6 +679,7 @@ layoutModeHooks.push(() => {
 function titleAction(act) {
   if (mode !== 'title' || titleLeaving) return;
   if (act === 'start') titleStart();
+  else if (act.startsWith('lang:')) changeLang(act.slice(5));
   else showTitlePage(act); // codex / enemies / arts / top（図鑑の中身は準備中。曲は title のまま）
 }
 titleEl.addEventListener('click', (e) => {
@@ -653,16 +744,24 @@ function exitTitle() {
 // タイトル画面のキー操作: 上下（左右）で選択、Enter / Space で決定（ゲームの操作には渡さない）
 window.addEventListener('keydown', (e) => {
   if (mode !== 'title') return;
+  // 異聞之巻の検索欄: 文字の入力はそのまま（ゲーム・タイトルの操作へは渡さない）。下矢印で一覧へ、Esc は一つ上へ
+  const typing = e.target instanceof HTMLInputElement && titleEl.contains(e.target);
+  if (typing && !['Escape', 'ArrowDown', 'Enter', 'NumpadEnter'].includes(e.code)) { e.stopImmediatePropagation(); return; }
   const btns = titleButtons();
   const i = btns.indexOf(document.activeElement);
   const step = { ArrowUp: -1, ArrowLeft: -1, KeyW: -1, KeyA: -1, ArrowDown: 1, ArrowRight: 1, KeyS: 1, KeyD: 1 }[e.code];
   if (step) {
     if (btns.length) btns[i < 0 ? (step > 0 ? 0 : btns.length - 1) : (i + step + btns.length) % btns.length].focus();
   } else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'NumpadEnter') {
-    if (!e.repeat && btns.length) titleAction(btns[Math.max(0, i)].dataset.act);
+    if (typing) { e.stopImmediatePropagation(); return; }
+    // data-act の無いボタン（用語リンク・神霊之記の姿の切り替えなど）は、そのボタンを押す
+    const b = btns[Math.max(0, i)];
+    if (!e.repeat && b) { if (b.dataset.act) titleAction(b.dataset.act); else b.click(); }
   } else if (e.code === 'Escape' || e.code === 'Backspace') {
     // 一つ上へ: 本文 → 一覧 → 敵を知り、己を知る → タイトル
+    if (e.code === 'Backspace' && typing) { e.stopImmediatePropagation(); return; }
     const up = titlePage.startsWith('enemy:') ? 'enemies'
+        : titlePage.startsWith('term:') || titlePage.startsWith('shinrei:') || titlePage === 'hibun' ? 'ibun'
       : titlePage.startsWith('tool:') || titlePage === 'guide' ? 'arts'
         : titlePage === 'codex' ? 'top' : 'codex';
     if (titlePage !== 'top') showTitlePage(up);
@@ -1139,17 +1238,16 @@ const hud = {
   speed: $('hud-speed'), stageSpeed: $('stage-speed'), curse: $('stage-curse'),
 };
 const TALISMAN_LABELS = {
-  ready: '護符',
-  active: '護符 発動', // 残り秒数を後ろに付ける
-  empty: '護符 使用済',
-  locked: '護符未解放',
-};
+  ready: tr('button.talisman.ready'),
+  empty: tr('button.talisman.empty'),
+  locked: tr('button.talisman.locked'),
+}; // 発動中（active）は残り秒数が入るので updateHud で作る
 const DECOY_LABELS = {
-  ready: 'ヒトガタ設置',
-  placed: 'ヒトガタ起動',
-  active: '発動中',
-  empty: '残数なし',
-  locked: 'ヒトガタ未解放',
+  ready: tr('button.decoy.ready'),
+  placed: tr('button.decoy.placed'),
+  active: tr('button.decoy.active'),
+  empty: tr('button.decoy.empty'),
+  locked: tr('button.decoy.locked'),
 };
 let lastHud = '';
 function updateHud() {
@@ -1165,16 +1263,18 @@ function updateHud() {
   const tStatus = game.talismanStatus;
   const talisman = tStatus === 'locked' ? '—' : String(game.talismanUses);
   const tLabel = tStatus === 'active'
-    ? `${TALISMAN_LABELS.active} ${Math.ceil(game.talismanRemaining)}`
+    ? tr('button.talisman.active', { seconds: Math.ceil(game.talismanRemaining) })
     : TALISMAN_LABELS[tStatus];
   const cStatus = game.circleStatus;
   const circle = cStatus === 'locked' ? '—' : String(game.circleUses);
-  const cLabel = { locked: '円陣未解放', ready: `円陣 残${game.circleUses}`, casting: '円陣 詠唱中', empty: '円陣 使用済' }[cStatus];
+  const cLabel = tr(`button.circle.${cStatus}`, { uses: game.circleUses });
   // 円陣の倍率 × 呪詛（陰陽師の呪詛弾）の減速。呪詛中は「呪」を付ける
-  const speed = `速度 ${Math.round(game.playerMoveMult * 100)}%${game.curseMult < 1 ? ' 呪' : ''}`;
+  const percent = Math.round(game.playerMoveMult * 100);
+  const curseMark = game.curseMult < 1 ? ` ${tr('hud.curseMark')}` : '';
+  const speed = `${tr('stage.speed', { percent })}${curseMark}`;
   // 呪詛の状態異常: 名前と残り時間（0.1 秒単位）。封技中は法具のボタン・HUD を無効表示にする
   const curseKind = game.activeCurse;
-  const curse = curseKind ? `${CURSE_NAMES[curseKind]} ${p.curseTime.toFixed(1)}秒` : '';
+  const curse = curseKind ? tr('hud.curseTime', { name: CURSE_NAMES[curseKind], seconds: p.curseTime.toFixed(1) }) : '';
   const sealed = game.toolsSealed;
   const key = [ratio, goal, hp, enemies, decoy, status, talisman, tStatus, tLabel, circle, cStatus, cLabel, speed, curse, sealed].join('|');
   if (key === lastHud) return;
@@ -1193,7 +1293,7 @@ function updateHud() {
   hud.circleLabel.textContent = cLabel;
   hud.circleBtn.dataset.state = cStatus;
   const slow = game.playerMoveMult < 1;
-  hud.speed.textContent = speed.replace('速度 ', '');
+  hud.speed.textContent = `${percent}%${curseMark}`;
   hud.speed.classList.toggle('slow', slow);
   hud.stageSpeed.textContent = speed;
   hud.stageSpeed.classList.toggle('slow', slow);
@@ -1204,7 +1304,7 @@ function updateHud() {
   const seal = (btn, label, st, busy) => {
     const on = sealed && st !== 'locked' && !busy.includes(st);
     btn.dataset.sealed = on ? '1' : '';
-    if (on) label.textContent = '封技中';
+    if (on) label.textContent = tr('button.sealed');
   };
   seal(hud.decoyBtn, hud.decoyLabel, status, ['active']);
   seal(hud.talismanBtn, hud.talismanLabel, tStatus, ['active']);
@@ -1300,23 +1400,23 @@ function updateOverlay() {
   const btn = $('ov-restart');
   if (want === 'ending') {
     title.textContent = ending.cfg.TITLE;
-    sub.textContent = '― 終 ―';
-    btn.textContent = 'はじめから遊ぶ（R）';
+    sub.textContent = tr('ending.end');
+    btn.textContent = tr('ending.restart');
     overlayAction = () => input.requestRestart();
   } else if (want === 'stageClear') {
-    title.textContent = '浄化完了';
+    title.textContent = tr('result.clear');
     const sh = clearInfo && clearInfo.shinshi;
     const tool = clearInfo && clearInfo.tool;
     sub.textContent = sh
-      ? `${sh.name}を救出した${tool ? `\n法具『${tool.name}』を授かった` : ''}`
-      : `浄化率 ${(game.ratio * 100).toFixed(1)}%　討伐 ${game.kills} 体`;
+      ? [tr('result.rescued', { name: sh.name }), ...(tool ? [tr('result.tool', { name: tool.name })] : [])].join('\n')
+      : tr('result.score', { ratio: (game.ratio * 100).toFixed(1), kills: game.kills });
     const hasNext = !!progress.stage.next;
-    btn.textContent = hasNext ? '次のステージへ（Enter）' : 'もう一度（R）';
+    btn.textContent = hasNext ? tr('result.next') : tr('result.retry');
     overlayAction = hasNext ? nextStage : () => input.requestRestart();
   } else {
-    title.textContent = '霊障に呑まれた';
-    sub.textContent = `浄化率 ${(game.ratio * 100).toFixed(1)}%`;
-    btn.textContent = 'もう一度（R）';
+    title.textContent = tr('result.gameover');
+    sub.textContent = tr('result.ratio', { ratio: (game.ratio * 100).toFixed(1) });
+    btn.textContent = tr('result.retry');
     overlayAction = () => input.requestRestart();
   }
   overlay.className = want === 'stageClear' ? 'clear rescue' : want;
@@ -1354,6 +1454,22 @@ function frameLoop(now) {
       titleLeaveTimer -= dt;
       if (titleLeaveTimer <= 0) exitTitle();
     }
+    syncBgm();
+    bgm.update(dt);
+    updateOverlay();
+    requestAnimationFrame(frameLoop);
+    return;
+  }
+
+  if (mode === 'game' && (termView.isOpen || zoomOpen())) {
+    // 用語の解説（会話・法具の解放画面のリンクから）を開いている間: ゲーム・会話・演出の時間を止める（閉じたら同じ場面・同じセリフから）。
+    // 操作・法具・やり直しの入力は捨てる。BGM はそのまま
+    input.consumeRestart();
+    input.consumeDecoy();
+    input.consumeTalisman();
+    circleWasHeld = input.circleHeld;
+    acc = 0;
+    renderer.draw(0);
     syncBgm();
     bgm.update(dt);
     updateOverlay();
@@ -1418,6 +1534,9 @@ function frameLoop(now) {
     if (events.some((e) => e.type === 'clear')) {
       // ステージクリア: 囚われていた神使を救出（記録はこの時点で 1 度だけ。重複しない）
       clearInfo = progress.completeStage();
+      // 攻略記録（異聞之巻の解放用。進行の判定には使わない）: クリアしたステージと救出した神使
+      record.clearStage(clearInfo.stage.id);
+      if (clearInfo.id) record.rescue(clearInfo.id);
       clearTimer = 0;
       updateStageBar();
       const info = clearInfo;
@@ -1498,5 +1617,30 @@ window.__codex = DEV ? {
     if (mode === 'title' && titlePage !== 'top' && titlePage !== 'codex') showTitlePage(titlePage);
   },
 } : undefined;
+// 攻略記録・異聞之巻の確認用（テスト・開発者）。記録の書き換えは開発者モードだけ（開発用の保存先 shinkoku.record.dev）
+window.__record = {
+  get data() { return JSON.parse(JSON.stringify(record.data)); },
+  get key() { return record.key; },
+  get saveFailed() { return record.saveFailed; },
+  get broken() { return record.broken; },
+  get hibun() { return record.hibunState; },
+  set: DEV ? (data) => { record.replace(data); refreshIbunPage(); } : undefined,
+  reset: DEV ? () => { record.reset(); refreshIbunPage(); } : undefined,
+};
+window.__ibun = {
+  termView,
+  get load() { return IBUN_LOAD; },
+  get view() { return IBUN_VIEW_STATE; },
+  zoomOpen,
+  closeZoom,
+  // 編集ツールのプレビュー用: 構成を差し替えて、開いている異聞之巻のページを作り直す（保存はしない）
+  apply: DEV ? (data) => { applyIbun(data); refreshIbunPage(); } : undefined,
+  refresh: DEV ? () => refreshIbunPage() : undefined,
+};
+/** 開いている異聞之巻のページを作り直す（記録・構成が変わったとき。解放されていないページになったら一覧へ） */
+function refreshIbunPage() {
+  if (mode !== 'title' || !isIbunPage(titlePage)) return;
+  showTitlePage(buildBookPage(titlePage) ? titlePage : 'ibun');
+}
 // 法具のアンロック画面の確認用（テスト）
 window.__toolUnlock = { view: toolUnlock, log: toolUnlockLog, preview: DEV ? previewToolUnlock : undefined };

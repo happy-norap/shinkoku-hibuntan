@@ -2,11 +2,12 @@
 // 文言・時間配分・救出された女性・差し替え用の画像はここで変更する。
 //
 // ※ 神霊の正体や怒りの原因は未決定のため、ここでは扱わない。
-import { characterImages } from '../stageConfig.js?v=0.9.2-beta';
+import { characterImages } from '../stageConfig.js?v=0.10.0-beta';
+import { tr } from '../i18n.js?v=0.10.0-beta'; // 文言は content/<言語>/ui.json
 
 export const ENDING_CONFIG = {
-  TITLE: '鎮まりし神',
-  SPEAKER: '豊雲姫尊', // 神霊の正式名称（2026-11-27。今は画面のセリフ無し）
+  TITLE: tr('ending.title'),
+  SPEAKER: tr('name.goddess'), // 神霊の正式名称（2026-11-27。今は画面のセリフ無し）
   // エンディングの画面のセリフ（null = 出さない）。
   // 正式シナリオ（2026-11-27）の通常エンド・完勝エンドの会話（talkData.js の STAGE_TALKS.stage6）が鎮静の直後に流れるため、
   // 以前の仮のセリフ（気づき「……そうか…」・礼「人の子よ……礼を言う」）は重複するので出さない。演出（見つめる・見渡す・お辞儀）はそのまま
@@ -15,7 +16,7 @@ export const ENDING_CONFIG = {
     thanks: null,      // シーン3: 女性たちを見渡した後、主人公に向き直って
   },
   // シーン4: 画面中央に表示
-  CENTER_TEXT: '鎮魂・地鎮 成就',
+  CENTER_TEXT: tr('ending.center'),
 
   // シーンの順序と時間配分（秒）。各シーン内の時刻はシーン開始からの経過秒。
   SCENES: [

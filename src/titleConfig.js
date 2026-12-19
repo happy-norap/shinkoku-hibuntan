@@ -1,20 +1,24 @@
 // タイトル画面の設定（2026-11-27）。文言・背景の見え方・背景の怪異の生態系（数・発生・補充・上限）はここで調整する。
+// 文言は content/<言語>/ui.json から入る（src/i18n.js）。
 // 数値は暫定値。通常の戦闘（CONFIG・stageConfig）には影響しない。
+
+import { tr } from './i18n.js?v=0.10.0-beta';
 
 export const TITLE_CONFIG = {
   // ---- 文言 ----
-  GAME_TITLE: '神哭秘聞譚',
-  GAME_TITLE_KANA: 'しんこくひぶんたん',
+  GAME_TITLE: tr('game.title'),
+  GAME_TITLE_KANA: tr('game.kana'),
   MENU: {
-    START: '勅命を受け出立する',
-    CODEX: '敵を知り、己を知る',
+    START: tr('title.start'),
+    CODEX: tr('title.codex'),
   },
   // 「敵を知り、己を知る」の画面（怪異之巻・法術之巻の入口。各巻の解説は src/codexData.js）
   CODEX: {
-    TITLE: '敵を知り、己を知る',
-    ENEMIES: '怪異之巻',
-    ARTS: '法術之巻',
-    BACK_TITLE: 'タイトルへ戻る',
+    TITLE: tr('codex.title'),
+    ENEMIES: tr('codex.enemies'),
+    ARTS: tr('codex.arts'),
+    IBUN: tr('ibun.ui.title'), // 異聞之巻（Phase 3）: 文言は content/<言語>/ibun.json
+    BACK_TITLE: tr('codex.backTitle'),
   },
 
   // ---- 背景の見え方 ----

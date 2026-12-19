@@ -1,0 +1,23 @@
+Noto Serif (font software used for the English version of Shinkoku Hibuntan)
+
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/latin-greek-cyrillic)
+License: SIL Open Font License, Version 1.1 (see OFL.txt in this folder)
+Designer: Google (Noto project)
+Font version: 2.015 (name table "Version 2.015")
+
+Obtained: 2026-12-15
+- Upstream project: https://github.com/notofonts/latin-greek-cyrillic (release NotoSerif-v2.015)
+- Google Fonts source (same version, NotoSerif[wdth,wght].ttf): https://github.com/google/fonts/tree/main/ofl/notoserif
+- License text (OFL.txt in this folder, identical to): https://raw.githubusercontent.com/google/fonts/main/ofl/notoserif/OFL.txt
+- WOFF2 files: as served by Google Fonts (https://fonts.google.com/noto/specimen/Noto+Serif),
+  css2 API "Noto Serif:wght@400..700", unicode-range subsets "latin" and "latin-ext":
+    NotoSerif-latin.woff2      <- https://fonts.gstatic.com/s/notoserif/v33/ga6daw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTYf6D30.woff2
+    NotoSerif-latin-ext.woff2  <- https://fonts.gstatic.com/s/notoserif/v33/ga6daw1J5X9T9RW6j9bNVls-hfgvz8JcMofYTYf0D33Esw.woff2
+
+Modifications: none by this project. The files are byte-for-byte as served by Google Fonts.
+Google Fonts serves them as character-range subsets of the variable font (weight axis 100-900 kept,
+width axis fixed at 100% / normal, no italic); the long license description (name ID 13) is not included
+in these web files; the copyright notice is.
+Under the OFL these subsets count as Modified Versions; Noto Serif declares no Reserved Font Name.
+
+Used only when the game language is English (CSS html:lang(en)). The Japanese version does not use it.

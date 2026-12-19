@@ -1,8 +1,9 @@
 // 描画担当。ゲームの状態（Game）を読むだけで、状態は変更しない。
-import { CLAIMED } from './territory.js?v=0.9.2-beta';
-import { createArt } from './art.js?v=0.9.2-beta';
-import { mulberry32, CURSE_NAMES } from './game.js?v=0.9.2-beta';
-import { REINFORCE_CONFIG } from './reinforcementConfig.js?v=0.9.2-beta';
+import { CLAIMED } from './territory.js?v=0.10.0-beta';
+import { createArt } from './art.js?v=0.10.0-beta';
+import { tr, DISPLAY_FONT } from './i18n.js?v=0.10.0-beta'; // 戦闘中の文字は content/<言語>/battle.json
+import { mulberry32, CURSE_NAMES } from './game.js?v=0.10.0-beta';
+import { REINFORCE_CONFIG } from './reinforcementConfig.js?v=0.10.0-beta';
 
 /** 呪詛の状態異常ごとの色（プレイヤーの周りの渦・文字） */
 const CURSE_COLORS = {
@@ -13,13 +14,13 @@ const CURSE_COLORS = {
   seal: '255,200,90',
 };
 /** 操作混乱の向きの記号（プレイヤーの頭上に出す） */
-const CURSE_MARKS = { flipV: '⇅', flipH: '⇄', flipAll: '✣', seal: '封', slow: '鈍' };
-import { angleDiff as angleDiffR, enemyDrawScale } from './enemies.js?v=0.9.2-beta';
-import { loadImage, preloadImages, imageReady, drawImageFit, IMAGE_PRIORITY } from './images.js?v=0.9.2-beta';
-import { toadPose, stepToad, stepLeech, leechOutline } from './enemyAnim.js?v=0.9.2-beta';
-import { ENDING_CONFIG } from './ending/config.js?v=0.9.2-beta';
-import { SHINSHI } from './stageConfig.js?v=0.9.2-beta';
-import { drawFoxOnmyoji, drawAngryGoddess } from './charArt.js?v=0.9.2-beta';
+const CURSE_MARKS = { flipV: '⇅', flipH: '⇄', flipAll: '✣', seal: tr('mark.seal'), slow: tr('mark.slow') };
+import { angleDiff as angleDiffR, enemyDrawScale } from './enemies.js?v=0.10.0-beta';
+import { loadImage, preloadImages, imageReady, drawImageFit, IMAGE_PRIORITY } from './images.js?v=0.10.0-beta';
+import { toadPose, stepToad, stepLeech, leechOutline } from './enemyAnim.js?v=0.10.0-beta';
+import { ENDING_CONFIG } from './ending/config.js?v=0.10.0-beta';
+import { SHINSHI } from './stageConfig.js?v=0.10.0-beta';
+import { drawFoxOnmyoji, drawAngryGoddess } from './charArt.js?v=0.10.0-beta';
 
 /** 見た目の倍率を、描画全体（発光・目・揺れを含む）に丸ごと掛ける敵。予告などの表示を持たない敵だけ */
 const WHOLE_SCALE_TYPES = new Set(['wisp', 'fish', 'bug', 'shiki', 'cat']);
@@ -256,7 +257,7 @@ export class Renderer {
           }
           for (const side of ev.sides || []) this.edgeCues.push({ side, t: 0, life });
           if (ev.type === 'reinforcement') {
-            const label = ev.revived ? '怨霊が蘇った！ 増援が現れた' : '増援が現れた！';
+            const label = ev.revived ? tr('popup.reinforceRevived') : tr('popup.reinforce');
             this.texts.push({ text: label, x: this.W / 2, y: 40, t: 0, life: life + 0.4 });
           }
           break;
@@ -272,7 +273,7 @@ export class Renderer {
           break;
         case 'ochiRoar':
           this.shake = Math.max(this.shake, 0.25);
-          this.texts.push({ text: '雄たけび！', x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2) * C, t: 0, life: 1.3 });
+          this.texts.push({ text: tr('popup.roar'), x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2) * C, t: 0, life: 1.3 });
           break;
         case 'ochiSummon': {
           // 式鬼の召集: 地面の魔法陣から赤い火の粉が上がる
@@ -288,7 +289,7 @@ export class Renderer {
           break;
         }
         case 'ochiSweepCharge':
-          this.texts.push({ text: '薙ぎ払いの構え！', x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2) * C, t: 0, life: 1.6 });
+          this.texts.push({ text: tr('popup.sweep'), x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2) * C, t: 0, life: 1.6 });
           break;
         case 'ochiSweep':
           this.shake = Math.max(this.shake, 0.2);
@@ -298,7 +299,7 @@ export class Renderer {
           break;
         // --- 陰陽師の怨霊 ---
         case 'onmyoChant':
-          this.texts.push({ text: '召喚の詠唱', x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2.5) * C, t: 0, life: 1.4 });
+          this.texts.push({ text: tr('popup.summon'), x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2.5) * C, t: 0, life: 1.4 });
           break;
         case 'onmyoSummon': {
           const x = ev.x * C, y = ev.y * C;
@@ -311,17 +312,17 @@ export class Renderer {
           break;
         }
         case 'onmyoRoar':
-          this.texts.push({ text: '呪詛の詠唱！', x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2.5) * C, t: 0, life: 1.3 });
+          this.texts.push({ text: tr('popup.curse'), x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2.5) * C, t: 0, life: 1.3 });
           break;
         case 'curseHit': {
           const x = ev.x * C, y = ev.y * C;
           this.rings.push({ x, y, t: 0, life: 0.5, color: CURSE_COLORS[ev.kind] || '190,90,250', max: 16 });
-          this.texts.push({ text: `${CURSE_NAMES[ev.kind] || '呪詛'}！`, x, y: y - 16, t: 0, life: 1.4 });
+          this.texts.push({ text: tr('curse.shout', { name: CURSE_NAMES[ev.kind] || tr('curse.other') }), x, y: y - 16, t: 0, life: 1.4 });
           break;
         }
         case 'toolSealed': {
           const p = this.game.player;
-          this.texts.push({ text: '封技中…法具を使えない', x: (p.x + 0.5) * C, y: (p.y + 0.5) * C - 16, t: 0, life: 1.0 });
+          this.texts.push({ text: tr('popup.sealed'), x: (p.x + 0.5) * C, y: (p.y + 0.5) * C - 16, t: 0, life: 1.0 });
           break;
         }
         case 'curseBlocked':
@@ -369,12 +370,12 @@ export class Renderer {
           this.shake = ev.lethal ? 0.5 : 0.3;
           if (ev.cause === 'pitfall') {
             const p = this.game.player;
-            this.texts.push({ text: '落とし穴に落ちた', x: (p.x + 0.5) * C, y: (p.y + 0.5) * C - 16, t: 0, life: 1.6 });
+            this.texts.push({ text: tr('popup.pitfall'), x: (p.x + 0.5) * C, y: (p.y + 0.5) * C - 16, t: 0, life: 1.6 });
           }
           break;
         // --- 落ち武者の怨霊: 怨霊突進 ---
         case 'ochiChargeWindup':
-          this.texts.push({ text: '突進の構え！', x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2) * C, t: 0, life: 1.3 });
+          this.texts.push({ text: tr('popup.charge'), x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2) * C, t: 0, life: 1.3 });
           break;
         case 'ochiCharge':
           this.rings.push({ x: ev.enemy.x * C, y: ev.enemy.y * C, t: 0, life: 0.4, color: '200,30,40', max: 20 * enemyDrawScale(this.game.cfg, 'ochimusha') });
@@ -443,7 +444,7 @@ export class Renderer {
             const a = Math.random() * Math.PI * 2, sp = 20 + Math.random() * 40;
             this.particles.push({ x: ((i % w) + 0.5) * C, y: (Math.floor(i / w) + 0.5) * C, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, t: 0, life: 0.3 + Math.random() * 0.3, r: 0.8 + Math.random(), color: '200,140,255' });
           }
-          this.texts.push({ text: '線が断たれた', x: (ev.x + 0.5) * C, y: (ev.y - 2) * C, t: 0, life: 1.0 });
+          this.texts.push({ text: tr('popup.lineCut'), x: (ev.x + 0.5) * C, y: (ev.y - 2) * C, t: 0, life: 1.0 });
           break;
         }
         case 'chargeKnock': {
@@ -468,7 +469,7 @@ export class Renderer {
           if (ev.shaved && ev.shaved.length) this.scars.push({ cells: ev.shaved, t: 0, life: 2.0, rgb: '90,30,120' });
           this.rings.push({ x, y, t: 0, life: 1.2, color: '220,190,255', max: 60 });
           this.rings.push({ x, y, t: 0, life: 1.8, color: '160,90,220', max: 110 });
-          this.texts.push({ text: '豊雲姫尊が現れた', x: this.W / 2, y: 40, t: 0, life: 2.4 }); // 神霊の正式名称（2026-11-27）
+          this.texts.push({ text: tr('popup.deityAppear'), x: this.W / 2, y: 40, t: 0, life: 2.4 }); // 神霊の正式名称（2026-11-27）
           this.shake = Math.max(this.shake, 0.3);
           break;
         }
@@ -480,7 +481,7 @@ export class Renderer {
           this.rings.push({ x: ev.enemy.x * C, y: ev.enemy.y * C, t: 0, life: 0.6, color: '200,185,230', max: 16 * enemyDrawScale(this.game.cfg, 'goddess') });
           break;
         case 'goddessThunder':
-          this.texts.push({ text: '落雷の予兆！ 安全地帯へ', x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2.5) * C, t: 0, life: 2.0 });
+          this.texts.push({ text: tr('popup.thunder'), x: ev.enemy.x * C, y: (ev.enemy.y - this.visR(ev.enemy) - 2.5) * C, t: 0, life: 2.0 });
           break;
         case 'goddessThunderStrike':
           this.shake = Math.max(this.shake, 0.2);
@@ -492,13 +493,13 @@ export class Renderer {
           }
           break;
         case 'goddessPitfall':
-          this.texts.push({ text: '足元に注意！', x: ev.x * C, y: (ev.y - 4) * C, t: 0, life: 1.0 });
+          this.texts.push({ text: tr('popup.pitfallWarn'), x: ev.x * C, y: (ev.y - 4) * C, t: 0, life: 1.0 });
           break;
         case 'goddessPitOpen':
           this.rings.push({ x: ev.x * C, y: ev.y * C, t: 0, life: 0.4, color: '200,40,60', max: ev.r * C + 6 });
           break;
         case 'goddessFog':
-          this.texts.push({ text: '幽世狭霧', x: this.W / 2, y: 40, t: 0, life: 1.8 });
+          this.texts.push({ text: tr('popup.mist'), x: this.W / 2, y: 40, t: 0, life: 1.8 });
           break;
         case 'goddessPreserve': {
           const x = ev.x * C, y = ev.y * C;
@@ -506,7 +507,7 @@ export class Renderer {
           this.rings.push({ x, y, t: 0, life: 0.9, color: '210,150,255', max: ev.r * C });
           // 文字は輪の上。輪が盤面より大きく広がったときは画面の上端に収める
           const ty = y - (ev.r + 2) * C;
-          this.texts.push({ text: '神域顕現', x, y: ev.count > 1 ? Math.max(16, ty) : ty, t: 0, life: 1.6 });
+          this.texts.push({ text: tr('popup.preserve'), x, y: ev.count > 1 ? Math.max(16, ty) : ty, t: 0, life: 1.6 });
           this.shake = Math.max(this.shake, 0.15);
           break;
         }
@@ -514,7 +515,7 @@ export class Renderer {
           // 神霊の鎮静（通常勝利・圧勝・開発者用）: 背景を正常状態の画像へ切り替える（読み込めなければそのまま）
           if (ev.deity) this.showPacifiedBackground();
           if (ev.deity && ev.victory) {
-            const label = ev.victory === 'overwhelming' ? '完勝' : '豊雲姫尊の怒りが鎮まった';
+            const label = ev.victory === 'overwhelming' ? tr('popup.perfectVictory') : tr('popup.pacified');
             this.texts.push({ text: label, x: this.W / 2, y: this.H / 2, t: 0, life: 2.5 });
           }
           break;
@@ -564,7 +565,7 @@ export class Renderer {
           break;
         case 'circleFizzle':
           this.circleFx.push({ kind: 'fizzle', x: ev.x * C, y: ev.y * C, r: ev.r * C, t: 0, life: 0.6 });
-          this.texts.push({ text: '円陣が小さすぎて不発', x: ev.x * C, y: ev.y * C - 16, t: 0, life: 1.4 });
+          this.texts.push({ text: tr('popup.circle.tooSmall'), x: ev.x * C, y: ev.y * C - 16, t: 0, life: 1.4 });
           break;
         case 'circleFail': {
           const shards = [];
@@ -578,20 +579,20 @@ export class Renderer {
             ex: ev.enemy ? ev.enemy.x * C : null, ey: ev.enemy ? ev.enemy.y * C : null });
           this.hurtFlash = Math.max(this.hurtFlash, 0.25);
           this.shake = 0.25;
-          this.texts.push({ text: ev.dragged ? '円陣が破られた！' : '円陣が破られた', x: ev.x * C, y: ev.y * C - 18, t: 0, life: 1.4 });
+          this.texts.push({ text: ev.dragged ? tr('popup.circle.dragged') : tr('popup.circle.broken'), x: ev.x * C, y: ev.y * C - 18, t: 0, life: 1.4 });
           break;
         }
         case 'circleInterrupt':
           // 薙ぎ払いを受けて詠唱が途切れた（不発と同じく円がしぼんで消える）
           this.circleFx.push({ kind: 'fizzle', x: ev.x * C, y: ev.y * C, r: ev.r * C, t: 0, life: 0.6 });
-          this.texts.push({ text: '詠唱が途切れた', x: ev.x * C, y: ev.y * C - 16, t: 0, life: 1.4 });
+          this.texts.push({ text: tr('popup.circle.interrupted'), x: ev.x * C, y: ev.y * C - 16, t: 0, life: 1.4 });
           break;
         case 'circleDrag':
           this.circleFx.push({ kind: 'drag', x: ev.from.x * C, y: ev.from.y * C, x2: ev.to.x * C, y2: ev.to.y * C, t: 0, life: 0.6 });
           break;
         case 'circleReject': {
           const p = this.game.player;
-          const msg = { locked: '円陣は未解放', noUses: '円陣は使用済み', invalidPlace: '安全地帯でのみ詠唱できる' }[ev.reason];
+          const msg = { locked: tr('popup.circle.locked'), noUses: tr('popup.circle.noUses'), invalidPlace: tr('popup.circle.invalidPlace') }[ev.reason];
           if (msg) this.texts.push({ text: msg, x: (p.x + 0.5) * C, y: (p.y + 0.5) * C - 14, t: 0, life: 1.2 });
           break;
         }
@@ -600,13 +601,13 @@ export class Renderer {
           break;
         case 'talismanFail': {
           const p = this.game.player;
-          const msg = { locked: '護符は未解放', noUses: '護符は使用済み', busy: '護符 発動中' }[ev.reason];
+          const msg = { locked: tr('popup.talisman.locked'), noUses: tr('popup.talisman.noUses'), busy: tr('popup.talisman.busy') }[ev.reason];
           if (msg) this.texts.push({ text: msg, x: (p.x + 0.5) * C, y: (p.y + 0.5) * C - 14, t: 0, life: 1.2 });
           break;
         }
         case 'decoyFail': {
           const p = this.game.player;
-          const msg = { invalidPlace: '安全地帯にのみ設置できる', noUses: 'ヒトガタの残数なし', busy: '発動中', locked: 'ヒトガタは未解放' }[ev.reason];
+          const msg = { invalidPlace: tr('popup.decoy.invalidPlace'), noUses: tr('popup.decoy.noUses'), busy: tr('popup.decoy.busy'), locked: tr('popup.decoy.locked') }[ev.reason];
           if (msg) this.texts.push({ text: msg, x: (p.x + 0.5) * C, y: (p.y + 0.5) * C - 14, t: 0, life: 1.2 });
           break;
         }
@@ -718,7 +719,7 @@ export class Renderer {
     }
 
     if (this.rescue) this.drawRescue(ctx, dt);
-    if (!game.deity && game.awaitingDeity && game.state === 'playing') this.drawNotice(ctx, '女神戦は準備中（未実装）');
+    if (!game.deity && game.awaitingDeity && game.state === 'playing') this.drawNotice(ctx, tr('popup.deityPending'));
     if (this.banner) this.drawBanner(ctx, dt);
   }
 
@@ -934,7 +935,7 @@ export class Renderer {
       ctx.fillStyle = 'rgba(200,235,255,0.9)';
       ctx.font = 'bold 9px system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('減速', x, y - r - 3);
+      ctx.fillText(tr('mark.slowed'), x, y - r - 3);
     }
     ctx.restore();
   }
@@ -1067,7 +1068,10 @@ export class Renderer {
     ctx.fillStyle = '#ffe9b8';
     ctx.shadowColor = 'rgba(255,190,90,0.8)';
     ctx.shadowBlur = 10;
-    ctx.font = 'bold 30px "Hiragino Mincho ProN", "Yu Mincho", serif';
+    // ステージ名。英語などで盤面の幅に収まらないときだけ字を小さくする（日本語は今までと同じ 30px）
+    ctx.font = `bold 30px ${DISPLAY_FONT}`;
+    const tw = ctx.measureText(b.title).width, maxW = this.W * 0.92;
+    if (tw > maxW) ctx.font = `bold ${Math.max(16, Math.floor(30 * maxW / tw))}px ${DISPLAY_FONT}`;
     ctx.fillText(b.title, this.W / 2, y + 22);
     ctx.restore();
   }
@@ -2046,7 +2050,7 @@ export class Renderer {
       ctx.font = `bold ${Math.round(R * 0.7)}px sans-serif`;
       ctx.textAlign = 'center';
       const zy = -R * 0.8 - (e.phase % 1.2) * 4;
-      ctx.fillText(e.restKind === 'flop' ? 'ごろん' : 'z', R * 0.7, zy);
+      ctx.fillText(e.restKind === 'flop' ? tr('mark.flop') : 'z', R * 0.7, zy);
       ctx.restore();
       return;
     }

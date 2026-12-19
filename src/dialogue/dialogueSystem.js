@@ -8,7 +8,7 @@
 // ゲームからは notify(type, payload) で出来事を知らせる（observeGame がゲームのイベントを翻訳する）。
 // 出来事の通知: on(type, fn) で受け取る（'dialogue_completed' / 'dialogue_started' / 'dialogue_interrupted' /
 // 'dialogue_dropped' / onComplete に書いたイベント名）。drainEvents() でもまとめて取り出せる。
-import { DIALOGUES, DIALOGUE_CONFIG, PRIORITY, SPEAKERS, PORTRAITS } from './dialogueData.js?v=0.9.2-beta';
+import { DIALOGUES, DIALOGUE_CONFIG, PRIORITY, SPEAKERS, PORTRAITS } from './dialogueData.js?v=0.10.0-beta';
 
 const DEFAULT_PRIORITY = { story: PRIORITY.STORY, battle: PRIORITY.NORMAL, event: PRIORITY.PHASE };
 

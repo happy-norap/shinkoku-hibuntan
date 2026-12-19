@@ -1,16 +1,17 @@
 // ゲームの状態と進行。描画や入力機器には依存しない（テストから直接動かせる）。
-import { CONFIG } from './config.js?v=0.9.2-beta';
+import { CONFIG } from './config.js?v=0.10.0-beta';
+import { tr } from './i18n.js?v=0.10.0-beta';
 import {
   createGrid, completeTrail, claimedRatio, getCell,
   UNCLAIMED, CLAIMED, TRAIL,
-} from './territory.js?v=0.9.2-beta';
-import { createEnemy, ENEMY_TYPES } from './enemies.js?v=0.9.2-beta';
-import { getDecoyResponse } from './decoy.js?v=0.9.2-beta';
-import { buildLureField, lureDirection } from './lure.js?v=0.9.2-beta';
-import { nearestBoundaryCell, boundaryDistances } from './boundary.js?v=0.9.2-beta';
-import { Reinforcements } from './reinforcements.js?v=0.9.2-beta';
-import { DeityBattle } from './deityBattle.js?v=0.9.2-beta';
-import { BugSpawner } from './bugSpawn.js?v=0.9.2-beta';
+} from './territory.js?v=0.10.0-beta';
+import { createEnemy, ENEMY_TYPES } from './enemies.js?v=0.10.0-beta';
+import { getDecoyResponse } from './decoy.js?v=0.10.0-beta';
+import { buildLureField, lureDirection } from './lure.js?v=0.10.0-beta';
+import { nearestBoundaryCell, boundaryDistances } from './boundary.js?v=0.10.0-beta';
+import { Reinforcements } from './reinforcements.js?v=0.10.0-beta';
+import { DeityBattle } from './deityBattle.js?v=0.10.0-beta';
+import { BugSpawner } from './bugSpawn.js?v=0.10.0-beta';
 
 export const DIRS = {
   up: [0, -1],
@@ -22,11 +23,11 @@ export const DIRS = {
 /** 呪詛（陰陽師の呪詛弾）の状態異常 */
 export const CURSE_KINDS = ['slow', 'flipV', 'flipH', 'flipAll', 'seal'];
 export const CURSE_NAMES = {
-  slow: '鈍足',
-  flipV: '上下反転',
-  flipH: '左右反転',
-  flipAll: '全方向反転',
-  seal: '封技',
+  slow: tr('curse.slow'),
+  flipV: tr('curse.flipV'),
+  flipH: tr('curse.flipH'),
+  flipAll: tr('curse.flipAll'),
+  seal: tr('curse.seal'),
 };
 /** 操作混乱: 入力された方向 → 実際に動く方向 */
 const CURSE_FLIPS = {

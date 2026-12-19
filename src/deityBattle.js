@@ -14,10 +14,10 @@
 //   4. 80% 以上 → 通常勝利（normal）
 //   5. 勝利条件に届かず、神霊が封印された（孤立した）→ 領域保全（神域顕現）
 //   勝利が成立したときは領域保全を行わない（圧勝を取り消さない）。
-import { claimedRatio, CLAIMED, UNCLAIMED, TRAIL } from './territory.js?v=0.9.2-beta';
-import { analyzeRegions } from './regionMap.js?v=0.9.2-beta';
-import { Reinforcements } from './reinforcements.js?v=0.9.2-beta';
-import { fitsAt } from './enemies.js?v=0.9.2-beta';
+import { claimedRatio, CLAIMED, UNCLAIMED, TRAIL } from './territory.js?v=0.10.0-beta';
+import { analyzeRegions } from './regionMap.js?v=0.10.0-beta';
+import { Reinforcements } from './reinforcements.js?v=0.10.0-beta';
+import { fitsAt } from './enemies.js?v=0.10.0-beta';
 
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 

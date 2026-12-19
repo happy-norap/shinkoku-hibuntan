@@ -1,6 +1,6 @@
 // ゲーム全体の進行状態（現在のステージ・神使の救出記録）。DOM 非依存（テスト対象）。
-import { STAGES } from './stages.js?v=0.9.2-beta';
-import { shouldStartEnding } from './ending/scene.js?v=0.9.2-beta';
+import { STAGES } from './stages.js?v=0.10.0-beta';
+import { shouldStartEnding } from './ending/scene.js?v=0.10.0-beta';
 
 export class Progress {
   /** @param {ReturnType<import('./stages.js').buildStages>} [stages] */

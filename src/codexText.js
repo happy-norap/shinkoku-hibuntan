@@ -11,7 +11,8 @@
 //     設定値は文章からは変えられない。
 //   - 任意の項目を空欄にすると、ゲームでは見出しごと表示しない。
 //   - 文章は文字として表示する（HTML として解釈しない。<b> などを書いてもそのまま文字で出る）。
-import { CONFIG } from './config.js?v=0.9.2-beta';
+import { CONFIG } from './config.js?v=0.10.0-beta';
+import { LANGS, BASE_LANG } from './langs.js?v=0.10.0-beta';
 
 /**
  * データの形式の名前と版（形式を変えたら版を上げる）。
@@ -22,17 +23,9 @@ export const CODEX_TEXT_VERSION = 2; // 2: 怪異の説明を本文（descriptio
 /** 1 つの文章の長さの上限（文字数。誤って巨大な文章を保存しないため） */
 export const CODEX_TEXT_MAX = 4000;
 
-/**
- * 言語。今回は日本語だけ実装。中国語は簡体字（zh-Hans）・繁体字（zh-Hant）のどちらにするか未定。
- * 追加するときは content/<code>/codex.json を作り、available を true にする。
- */
-export const CODEX_LANGS = [
-  { code: 'ja', name: '日本語', available: true },
-  { code: 'en', name: 'English', available: false },
-  { code: 'zh', name: '中文（簡体字・繁体字は未定）', available: false },
-  { code: 'vi', name: 'Tiếng Việt', available: false },
-];
-export const CODEX_BASE_LANG = 'ja';
+/** 言語の一覧と基準の言語（ゲーム全体で共通。src/langs.js） */
+export const CODEX_LANGS = LANGS;
+export const CODEX_BASE_LANG = BASE_LANG;
 /** 言語の文章ファイルの場所（index.html からの相対パス） */
 export const codexTextPath = (lang) => `content/${lang}/codex.json`;
 

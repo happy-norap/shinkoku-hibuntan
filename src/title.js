@@ -7,13 +7,13 @@
 // - 虫怪はタイトル画面専用の 2 か所の発生地点から出す（通常の自然発生 = プレイヤーから最も遠い地点は使わない）。
 // - 捕食で減った怪異は、種類ごとの下限を下回ったら間隔を空けて補充する（上限あり・重ならない場所だけ）。
 // - クリア・ゲームオーバー・記録・法具・ステージ進行はない（Game の判定は呼ばれない。万一の状態変化も戻す）。
-import { Game, mulberry32 } from './game.js?v=0.9.2-beta';
-import { CONFIG } from './config.js?v=0.9.2-beta';
-import { CLAIMED, UNCLAIMED, claimedRatio } from './territory.js?v=0.9.2-beta';
-import { fitsAt } from './enemies.js?v=0.9.2-beta';
-import { isBoundaryCell } from './boundary.js?v=0.9.2-beta';
-import { BugSpawner } from './bugSpawn.js?v=0.9.2-beta';
-import { TITLE_CONFIG } from './titleConfig.js?v=0.9.2-beta';
+import { Game, mulberry32 } from './game.js?v=0.10.0-beta';
+import { CONFIG } from './config.js?v=0.10.0-beta';
+import { CLAIMED, UNCLAIMED, claimedRatio } from './territory.js?v=0.10.0-beta';
+import { fitsAt } from './enemies.js?v=0.10.0-beta';
+import { isBoundaryCell } from './boundary.js?v=0.10.0-beta';
+import { BugSpawner } from './bugSpawn.js?v=0.10.0-beta';
+import { TITLE_CONFIG } from './titleConfig.js?v=0.10.0-beta';
 
 /** タイトル画面用のステージ（敵は TitleScene が置く。自然発生・増援・神霊戦なし） */
 export const TITLE_STAGE = Object.freeze({

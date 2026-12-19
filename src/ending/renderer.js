@@ -1,8 +1,9 @@
 // エンディング「鎮まりし神」の描画（仮の Canvas 描画）。
 // 進行は EndingScene が決め、ここはその値を絵にするだけ。
 // 画像が設定されていれば（ending/config.js）、仮描画の代わりに画像を使う。
-import { drawWoman, createArt } from '../art.js?v=0.9.2-beta';
-import { loadImage, imageReady as ready, softEdgeImage, drawImageFit } from '../images.js?v=0.9.2-beta';
+import { tr } from '../i18n.js?v=0.10.0-beta';
+import { drawWoman, createArt } from '../art.js?v=0.10.0-beta';
+import { loadImage, imageReady as ready, softEdgeImage, drawImageFit } from '../images.js?v=0.10.0-beta';
 
 const W = 480;
 const H = 640;
@@ -106,7 +107,7 @@ export class EndingRenderer {
       ctx.font = '11px system-ui, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      ctx.fillText('タップ / Space で進む', W - 10, H - 10);
+      ctx.fillText(tr('ending.advance'), W - 10, H - 10);
     }
   }
 

@@ -5,11 +5,13 @@
 // 文章（名称・説明・見出し・分類の表示名）は content/ja/codex.json（編集ツール tools/content-editor で編集する）。
 // 文章の中の {{名前}} には設定値（src/config.js）が入る（src/codexText.js の CODEX_VALUE_INFO）。調整しても解説はずれない。
 // 解説は現在の実装に合わせる（未実装の能力は書かない）。内部の確率・細かな AI の数値は載せない。
-import { CONFIG } from './config.js?v=0.9.2-beta';
+import { CONFIG } from './config.js?v=0.10.0-beta';
 import {
   CODEX_BASE_LANG, codexTextPath, codexValues, fillValues, validateCodexText, emptyCodexText, mergeCodexText, fillAddedFields,
   ENEMY_CLASS_IDS, GUIDE_SECTION_IDS, GUIDE_CONTROL_IDS,
-} from './codexText.js?v=0.9.2-beta';
+} from './codexText.js?v=0.10.0-beta';
+import { LANG, ID_LANG } from './langs.js?v=0.10.0-beta';
+import { loadTextJson } from './textLoad.js?v=0.10.0-beta';
 
 /** 法具の表示順（法術之巻） */
 export const TOOL_ORDER = ['decoy', 'circle', 'talisman'];
@@ -111,33 +113,29 @@ export function applyCodexText(doc, { config = CONFIG } = {}) {
   }
 }
 
-/** 文章データを待つ上限（ミリ秒）。通信が途中で止まっても、ゲームの起動を止めない */
-export const CODEX_LOAD_TIMEOUT = 10000;
+/** 開発者の確認用の言語（ID_LANG）: 文章の代わりに項目の場所を入れる。空欄は空欄のまま */
+function idCodexText(doc) {
+  const walk = (o, path) => Object.fromEntries(Object.entries(o).map(([k, v]) => {
+    const p = path ? `${path}.${k}` : k;
+    if (v && typeof v === 'object') return [k, walk(v, p)];
+    return [k, typeof v !== 'string' || !v.trim() || p === 'format' || p === 'lang' ? v : p];
+  }));
+  return walk(doc, '');
+}
 
 /**
- * 文章データを読む。読めない・待つ上限（CODEX_LOAD_TIMEOUT）を過ぎた・形が違うときは、見出しも本文もない（名称だけ ID の）データにして、ゲームは止めない。
- * 基準の言語（日本語）以外は、空欄を日本語の文章で補う（将来の翻訳用。今回は日本語だけ）。
+ * 文章データを読む。読めない・待つ上限（src/textLoad.js の TEXT_LOAD_TIMEOUT）を過ぎた・形が違うときは、見出しも本文もない（名称だけ ID の）データにして、ゲームは止めない。
+ * 基準の言語（日本語）以外は、無い・空欄の項目を日本語の文章で補う。
  */
-export async function loadCodexText(lang = CODEX_BASE_LANG, { timeout = CODEX_LOAD_TIMEOUT, fetchText = (url, o) => fetch(url, o) } = {}) {
-  const get = async (l) => {
-    const url = new URL(`../${codexTextPath(l)}`, import.meta.url);
-    const ac = new AbortController();
-    let timer = 0;
-    const late = new Promise((_, reject) => {
-      timer = setTimeout(() => { reject(new Error(`timeout ${timeout}ms ${url}`)); ac.abort(); }, timeout);
-    });
-    const read = async () => {
-      const res = await fetchText(url, { cache: 'no-cache', signal: ac.signal });
-      if (!res.ok) throw new Error(`${res.status} ${url}`);
-      return fillAddedFields(await res.json());
-    };
-    try { return await Promise.race([read(), late]); } finally { clearTimeout(timer); }
-  };
+export async function loadCodexText(lang = LANG, opts = {}) {
+  const get = async (l) => fillAddedFields(await loadTextJson(codexTextPath(l), opts));
   try {
-    let doc = await get(CODEX_BASE_LANG);
-    if (lang !== CODEX_BASE_LANG) doc = mergeCodexText(doc, await get(lang).catch(() => null));
+    const translated = lang !== CODEX_BASE_LANG && lang !== ID_LANG;
+    const [base, over] = await Promise.all([get(CODEX_BASE_LANG), translated ? get(lang).catch((err) => { console.error(`図鑑の翻訳を読み込めませんでした（日本語で表示）: ${lang}`, err); return null; }) : null]);
+    let doc = mergeCodexText(base, over);
     const errs = validateCodexText(doc, CODEX_IDS);
     if (errs.length) throw new Error(errs.join(' / '));
+    if (lang === ID_LANG) doc = idCodexText(doc);
     return { doc, ok: true, error: null };
   } catch (err) {
     console.error('図鑑の文章を読み込めませんでした', err);

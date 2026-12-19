@@ -2,10 +2,12 @@
 // 解説は src/codexData.js（アンロック画面と法術之巻で同じデータ。文章は content/ja/codex.json）。
 // 文章は textContent で入れる（HTML として解釈しない）。空欄の項目は見出しごと出さない。怪異のアイコンは src/codexIcons.js（既存の描画）。
 // どちらも表示だけで、法具の解放・進行・記録には触れない。
-import { TOOL_CODEX, TOOL_ORDER, BASIC_GUIDE, ENEMY_CODEX, ENEMY_CLASSES, CLASS_LABELS, CODEX_LABELS } from './codexData.js?v=0.9.2-beta';
-import { textToBlocks, isBlank, ENEMY_CAUTION_LABELS } from './codexText.js?v=0.9.2-beta';
-import { drawEnemyIcon } from './codexIcons.js?v=0.9.2-beta';
-import { requestImage, whenDecoded, IMAGE_PRIORITY } from './images.js?v=0.9.2-beta';
+import { TOOL_CODEX, TOOL_ORDER, BASIC_GUIDE, ENEMY_CODEX, ENEMY_CLASSES, CLASS_LABELS, CODEX_LABELS } from './codexData.js?v=0.10.0-beta';
+import { textToBlocks, isBlank, ENEMY_CAUTION_LABELS } from './codexText.js?v=0.10.0-beta';
+import { tr } from './i18n.js?v=0.10.0-beta';
+import { drawEnemyIcon } from './codexIcons.js?v=0.10.0-beta';
+import { requestImage, whenDecoded, IMAGE_PRIORITY } from './images.js?v=0.10.0-beta';
+import { linkedBlocks } from './ibunView.js?v=0.10.0-beta'; // 異聞之巻の用語リンク（content/ibun.json の links。Phase 3）
 
 const FIGURE_TIMEOUT = 30; // 図の読み込みを待つ上限（秒）。超えたら「読み込めませんでした」（後から届けば絵を出す）
 const UNLOCK_WAIT_MAX = 10; // 法具解放画面を出すまで絵を待つ上限（秒）
@@ -24,9 +26,9 @@ export function toolFigure(tool) {
   img.alt = tool.name;
   img.decoding = 'async';
   img.draggable = false;
-  const fail = el('div', 'cx-figure-fail', '（絵を読み込めませんでした）');
+  const fail = el('div', 'cx-figure-fail', tr('codex.figureFailed'));
   fail.hidden = true;
-  const wait = el('div', 'cx-figure-wait', '― 絵を開いています ―');
+  const wait = el('div', 'cx-figure-wait', tr('codex.figureWait'));
   img.hidden = true;
   fig.dataset.state = 'loading';
   fig.append(img, wait, fail);
@@ -52,9 +54,11 @@ export function toolFigure(tool) {
 /**
  * 文章を表示の要素にする（改行はそのまま、空行は段落の区切り = 少し間を空ける、行頭「- 」「・」は箇条書き、「## 」は小見出し。src/codexText.js の textToBlocks）。
  * @param {string} text  @param {string} [pClass] 段落の class（既定 cx-text）
+ * @param {string|null} [key] 文章の ID（'codex:enemies.wisp.description' など）。あれば異聞之巻の用語リンクを付ける（表示する文字は同じ）
  * @returns {HTMLElement[]}
  */
-export function textBlocks(text, pClass = 'cx-text') {
+export function textBlocks(text, pClass = 'cx-text', key = null) {
+  if (key) return linkedBlocks(text, pClass, { key });
   return textToBlocks(text).flatMap((b) => {
     if (b.type === 'p') return b.text.split(/\n(?:[ \t　]*\n)+/).map((t) => el('p', pClass, t));
     if (b.type === 'h') return el('div', 'cx-subhead', b.text);
@@ -65,11 +69,11 @@ export function textBlocks(text, pClass = 'cx-text') {
 }
 
 /** 解説の 1 項目（見出し + 本文）。本文が空欄なら null（見出しごと出さない）。見出しが空欄なら本文だけ */
-function section(head, text) {
+function section(head, text, key = null) {
   if (isBlank(text)) return null;
   const s = el('div', 'cx-sec');
   if (!isBlank(head)) s.appendChild(el('div', 'cx-sec-head', head));
-  s.append(...textBlocks(text));
+  s.append(...textBlocks(text, 'cx-text', key));
   return s;
 }
 /** null を除いて加える */
@@ -86,8 +90,9 @@ export function buildToolBody(id) {
   const L = CODEX_LABELS;
   box.appendChild(el('div', 'cx-name', t.name));
   box.appendChild(toolFigure(t));
-  add(box, ...textBlocks(t.intro, 'cx-intro'));
-  add(box, section(L.toolEffect, t.effect), section(L.toolTarget, t.target), section(L.toolDuration, t.duration), section(L.toolUses, t.uses));
+  const k = (f) => `codex:tools.${id}.${f}`;
+  add(box, ...textBlocks(t.intro, 'cx-intro', k('intro')));
+  add(box, section(L.toolEffect, t.effect, k('effect')), section(L.toolTarget, t.target, k('target')), section(L.toolDuration, t.duration, k('duration')), section(L.toolUses, t.uses, k('uses')));
   // 操作: PC・スマホのうち空欄の行は出さない（両方空欄なら見出しごと出さない）
   const rows = [[L.toolPc, t.pc], [L.toolMobile, t.mobile]].filter(([, v]) => !isBlank(v));
   if (rows.length || !isBlank(t.opsNote)) {
@@ -98,10 +103,10 @@ export function buildToolBody(id) {
       for (const [k, v] of rows) tbl.append(el('span', 'cx-ops-k', k), el('span', 'cx-ops-v', v));
       ops.appendChild(tbl);
     }
-    ops.append(...textBlocks(t.opsNote)); // PC・スマホ共通の説明
+    ops.append(...textBlocks(t.opsNote, 'cx-text', k('opsNote'))); // PC・スマホ共通の説明
     box.appendChild(ops);
   }
-  add(box, section(L.toolNotes, t.notes));
+  add(box, section(L.toolNotes, t.notes, k('notes')));
   return box;
 }
 
@@ -119,13 +124,13 @@ export class ToolUnlockView {
     this.root.hidden = true;
     this.root.setAttribute('role', 'dialog');
     this.panel = el('div', 'tu-panel');
-    this.head = el('div', 'tu-head', '― 法 力 解 放 ―');
+    this.head = el('div', 'tu-head', tr('unlock.head'));
     this.scroll = el('div', 'tu-scroll scroll-y');
-    this.btn = el('button', 'tu-next', '先へ進む');
+    this.btn = el('button', 'tu-next', tr('unlock.next'));
     this.btn.type = 'button';
     this.panel.append(this.head, this.scroll, this.btn);
     this.root.appendChild(this.panel);
-    this.note = el('div', 'img-loading', '― 法具の姿を映しています ―'); // 絵を待つ間の控えめな表示
+    this.note = el('div', 'img-loading', tr('unlock.wait')); // 絵を待つ間の控えめな表示
     this.note.hidden = true;
     this.root.appendChild(this.note);
     this.pending = false; // 絵を待っている（まだ画面を見せていない・閉じられない）
@@ -223,7 +228,7 @@ function navRow(buttons) {
  */
 export function buildArtsList() {
   const page = el('div', 'cx-page');
-  page.appendChild(el('h2', 'ts-head', '法術之巻'));
+  page.appendChild(el('h2', 'ts-head', tr('codex.arts')));
   const body = el('div', 'cx-scroll scroll-y');
   const g = el('button', 'cx-item cx-guide');
   g.type = 'button';
@@ -240,7 +245,7 @@ export function buildArtsList() {
     body.appendChild(b);
   }
   page.appendChild(body);
-  page.appendChild(navRow([['戻る', 'codex'], ['タイトルへ戻る', 'top']]));
+  page.appendChild(navRow([[tr('codex.back'), 'codex'], [tr('codex.backTitle'), 'top']]));
   return page;
 }
 
@@ -249,7 +254,7 @@ export function buildGuide() {
   const page = el('div', 'cx-page');
   page.appendChild(el('h2', 'ts-head', BASIC_GUIDE.title));
   const body = el('div', 'cx-scroll scroll-y cx-doc');
-  for (const s of BASIC_GUIDE.sections) add(body, section(s.head, s.text));
+  for (const s of BASIC_GUIDE.sections) add(body, section(s.head, s.text, `codex:guide.sections.${s.id}.text`));
   // 操作表: すべて空欄の行は出さない（全行が空欄なら見出しごと出さない）
   const rows = BASIC_GUIDE.controls.filter((r) => r.some((v) => !isBlank(v)));
   if (rows.length) {
@@ -262,9 +267,9 @@ export function buildGuide() {
     ops.appendChild(tbl);
     body.appendChild(ops);
   }
-  add(body, section('', BASIC_GUIDE.note)); // 末尾の案内文
+  add(body, section('', BASIC_GUIDE.note, 'codex:guide.note')); // 末尾の案内文
   page.appendChild(body);
-  page.appendChild(navRow([['一覧へ', 'arts'], ['タイトルへ戻る', 'top']]));
+  page.appendChild(navRow([[tr('codex.backList'), 'arts'], [tr('codex.backTitle'), 'top']]));
   return page;
 }
 
@@ -274,14 +279,14 @@ export function buildToolPage(id) {
   const body = el('div', 'cx-scroll scroll-y cx-doc');
   body.append(buildToolBody(id));
   page.appendChild(body);
-  page.appendChild(navRow([['一覧へ', 'arts'], ['タイトルへ戻る', 'top']]));
+  page.appendChild(navRow([[tr('codex.backList'), 'arts'], [tr('codex.backTitle'), 'top']]));
   return page;
 }
 
 /** 怪異之巻の一覧（分類ごと。アイコンは既存の描画） */
 export function buildEnemyList() {
   const page = el('div', 'cx-page');
-  page.appendChild(el('h2', 'ts-head', '怪異之巻'));
+  page.appendChild(el('h2', 'ts-head', tr('codex.enemies')));
   const body = el('div', 'cx-scroll scroll-y');
   for (const cls of ENEMY_CLASSES) {
     const list = ENEMY_CODEX.filter((e) => e.class === cls);
@@ -298,7 +303,7 @@ export function buildEnemyList() {
     body.appendChild(grid);
   }
   page.appendChild(body);
-  page.appendChild(navRow([['戻る', 'codex'], ['タイトルへ戻る', 'top']]));
+  page.appendChild(navRow([[tr('codex.back'), 'codex'], [tr('codex.backTitle'), 'top']]));
   return page;
 }
 
@@ -313,11 +318,11 @@ export function buildEnemyPage(type) {
   info.append(el('div', 'cx-name', e.name));
   top.append(drawEnemyIcon(type, 128), info);
   body.appendChild(top);
-  add(body, section('', e.description)); // 本文（見出しなし）
+  add(body, section('', e.description, `codex:enemies.${type}.description`)); // 本文（見出しなし）
   // 心得: 見出しは分類ごと。神霊は心得を出さない（意図的な仕様）
   const key = ENEMY_CAUTION_LABELS[e.class];
-  if (key) add(body, section(CODEX_LABELS[key], e.caution));
+  if (key) add(body, section(CODEX_LABELS[key], e.caution, `codex:enemies.${type}.caution`));
   page.appendChild(body);
-  page.appendChild(navRow([['一覧へ', 'enemies'], ['タイトルへ戻る', 'top']]));
+  page.appendChild(navRow([[tr('codex.backList'), 'enemies'], [tr('codex.backTitle'), 'top']]));
   return page;
 }
